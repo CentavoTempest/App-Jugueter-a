@@ -6,58 +6,84 @@
   <title>Principal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilos/sistema.css" />
   <style>
     /* Principal: sección donde viven el Patio de juegos y los MK */
-    :root { --teal: #1a8a8a; }
-
     #lienzo {
-      background: var(--white);
-      font-family: "Poppins", system-ui, sans-serif;
-      color: var(--teal);
-    }
-
-    /* Encabezado verde con la bienvenida */
-    .encabezado {
-      height: 126px;
-      padding: 38px 36px 0;
-      background: var(--green-100);
-      border-bottom: 2px solid var(--black);
-    }
-    .encabezado h1 { margin: 0; font: 700 26px/1.2 "Poppins", system-ui, sans-serif; }
-    .encabezado p  { margin: 6px 0 0; font: 700 16px/1.3 "Poppins", system-ui, sans-serif; }
-
-    .proyectos {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding: 22px 10px 0 11px;
+      background: var(--green-100);
     }
+
+    /* Bienvenida arriba, sobre el verde primario */
+    .encabezado { padding: 56px 20px 56px; }
+    .encabezado h1 { margin: 0 0 8px; }
+    .encabezado p { margin: 0; color: var(--black-100); }
+
+    /* Hoja blanca con los proyectos */
+    .hoja {
+      flex: 1;
+      margin-top: -32px;
+      padding: 24px 20px;
+      border-radius: var(--radius-32) var(--radius-32) 0 0;
+      background: var(--white);
+    }
+    .proyectos { display: flex; flex-direction: column; gap: 12px; }
 
     /* Tarjeta-botón de cada proyecto */
     .proyecto {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: 6px;
-      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 56px 1fr 44px;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
       border-radius: var(--radius-16);
-      color: var(--teal);
+      background: var(--background);
+      color: var(--black);
       text-decoration: none;
-      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .12), var(--shadow-01), 0 1px 3px rgba(0, 0, 0, .12);
       scale: 0;
       opacity: 0;
-      transition: translate .12s ease, filter .12s ease;
+      transition: translate .12s ease, box-shadow .12s ease, background .12s ease;
       -webkit-tap-highlight-color: transparent;
     }
-    .proyecto:hover { filter: brightness(.98); }
+    .proyecto:hover { background: var(--gray-100); }
     .proyecto:active { translate: 0 2px; }
-    .proyecto strong { font: 700 26px/1.2 "Poppins", system-ui, sans-serif; }
-    .proyecto span   { font: 700 17px/1.3 "Poppins", system-ui, sans-serif; }
 
-    .proyecto.patio { justify-content: center; height: 82px; background: var(--white); }
-    .proyecto.mk    { height: 168px; padding-top: 20px; background: var(--background); }
+    .proyecto .tile {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-16);
+      background: var(--black);
+      color: var(--green-100);
+    }
+    .proyecto .tile svg { width: 26px; height: 26px; }
+    .proyecto .texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .proyecto .ir { pointer-events: none; }
+
+    /* Patio de juegos: tarjeta corta */
+    .proyecto.patio { height: 88px; }
+
+    /* MK 1: tarjeta alta destacada en verde primario */
+    .proyecto.mk {
+      height: 168px;
+      align-items: start;
+      background: var(--green-100);
+      box-shadow: var(--shadow-02-soft);
+    }
+    .proyecto.mk:hover { background: #B8DA1E; }
+    .proyecto.mk:active { translate: 0 4px; box-shadow: 0 2px 0 0 rgba(0, 0, 0, .16); }
+    .proyecto.mk .texto { padding-top: 4px; }
+    .proyecto.mk .estado {
+      align-self: start;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-8);
+      background: var(--black);
+      color: var(--green-100);
+    }
 
     /* Aparición: de pequeño a grande, una tras otra */
     .entrar .proyecto { animation: crecer 650ms cubic-bezier(.2, .9, .25, 1) forwards; }
@@ -79,19 +105,40 @@
   <div id="marco">
     <main id="lienzo">
       <header class="encabezado">
-        <h1>Bienvenido Enrique</h1>
-        <p>¿Qué ideas tenemos para hoy?</p>
+        <h1 class="heading">Bienvenido Enrique</h1>
+        <p class="body-16">¿Qué ideas tenemos para hoy?</p>
       </header>
 
-      <nav class="proyectos" aria-label="Proyectos">
-        <a class="proyecto patio" href="/patio/">
-          <strong>Patio de juegos</strong>
-        </a>
-        <a class="proyecto mk" href="/mk1/">
-          <strong>MK 1</strong>
-          <span>Para revisión</span>
-        </a>
-      </nav>
+      <section class="hoja">
+        <nav class="proyectos" aria-label="Proyectos">
+          <a class="proyecto patio" href="/patio/">
+            <span class="tile">
+              <!-- Matraz: prototipos -->
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.4-2.6L14 9.5V3" /><path d="M7.5 15h9" /></svg>
+            </span>
+            <span class="texto">
+              <span class="subtitle-20-semi">Patio de juegos</span>
+            </span>
+            <span class="nav-control ir" aria-hidden="true">
+              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
+            </span>
+          </a>
+
+          <a class="proyecto mk" href="/mk1/">
+            <span class="tile">
+              <!-- Capas: MK -->
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z" /><path d="m3 13 9 5 9-5" /></svg>
+            </span>
+            <span class="texto">
+              <span class="subtitle-24-semi">MK 1</span>
+              <span class="estado body-12-semi">Para revisión</span>
+            </span>
+            <span class="nav-control ir" aria-hidden="true">
+              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
+            </span>
+          </a>
+        </nav>
+      </section>
     </main>
   </div>
 

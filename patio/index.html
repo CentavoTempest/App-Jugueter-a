@@ -7,12 +7,17 @@
   <link rel="stylesheet" href="../estilos/sistema.css" />
   <style>
     /* Patio de juegos: espacio para prototipos aislados (en blanco de momento) */
-    #lienzo { background: var(--white); }
+    #lienzo { background: var(--background); }
+    .volver { position: absolute; top: 52px; left: 20px; }
   </style>
 </head>
 <body data-home="/patio/">
   <div id="marco">
-    <main id="lienzo" aria-label="Patio de juegos"></main>
+    <main id="lienzo" aria-label="Patio de juegos">
+      <a class="nav-control volver" href="/" aria-label="Volver a Principal">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+      </a>
+    </main>
   </div>
   <script src="../estilos/escala.js"></script>
   <script src="../estilos/home.js"></script>
