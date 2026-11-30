@@ -97,6 +97,7 @@ body {
   overscroll-behavior: contain;
   scrollbar-width: none;
   container-type: inline-size;   /* los hijos pueden medir el ancho con cqw */
+  isolation: isolate;            /* ningún z-index del contenido supera al botón home ni a su barrera */
 }
 #lienzo::-webkit-scrollbar { display: none; }
 

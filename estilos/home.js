@@ -1,27 +1,30 @@
-// Menú inferior flotante: solo el botón home general
-// - Home (círculo verde):
-//     · toque normal: va al home del MK actual (atributo data-home del <body>,
-//       ruta relativa a la página, p. ej. "./" o "../").
-//     · mantener presionado 2,5 segundos: va a Principal (la raíz de la app).
+// Botón home general (menú inferior)
+// - Toque corto: va al home del MK actual (atributo data-home del <body>,
+//   ruta relativa a la página, p. ej. "./" o "../").
+// - Mantener presionado 1,5 segundos: va a Principal (la raíz de la app).
+//   Mientras se mantiene, una barra de carga muestra el avance.
+// - Si se mantiene y se suelta antes de completar: se cancela y NO navega
+//   (así un toque largo por error no saca de la pantalla actual).
 // Las rutas son relativas para que funcione igual en Vercel y en GitHub Pages,
 // donde la app vive dentro de /App-Jugueter-a/.
 (function () {
-  const DURACION = 2500;   // ms de presión para ir a Principal
+  const DURACION = 1500;   // ms de presión para ir a Principal
+  const TOQUE = 300;       // hasta aquí cuenta como toque corto; más que esto ya es "mantener"
+
   // Este archivo está en <raíz>/estilos/home.js, así que la raíz es la carpeta de arriba
   const raiz = new URL('../', document.currentScript.src).href;
   const destinoMK = new URL(document.body.dataset.home || './', window.location.href).href;
   const destinoInicio = raiz;
 
-  // El menú vive en #marco (no se desplaza con el contenido de #lienzo)
+  // El botón vive en #marco (no se desplaza con el contenido de #lienzo)
   const contenedor = document.getElementById('marco') || document.body;
   const lienzo = document.getElementById('lienzo');
 
-  // Medidas del menú
-  const ABAJO = 24;          // separación del borde inferior
-  const ALTO = 64;           // alto de la píldora
-  const CIRCULO = 52;        // diámetro del botón home
+  // Medidas
+  const ABAJO = 30;          // separación del borde inferior
+  const CIRCULO = 56;        // diámetro del botón home
   // La barrera empieza a la mitad del círculo home
-  const ZONA = ABAJO + ALTO / 2;
+  const ZONA = ABAJO + CIRCULO / 2;
 
   const estilos = document.createElement('style');
   estilos.textContent = `
@@ -39,110 +42,93 @@
       box-shadow: 0 -4px 8px 0 rgba(170, 175, 182, .25);   /* shadow 01 hacia arriba */
     }
 
-    /* Píldora flotante oscura */
-    .menu-inferior {
+    /* Botón home: círculo verde primario, sin borde */
+    .home-general {
       position: fixed;
       left: 50%;
       bottom: ${ABAJO}px;
       z-index: 50;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      height: ${ALTO}px;
-      padding: ${(ALTO - CIRCULO) / 2}px;
-      border-radius: ${ALTO / 2}px;
-      transform: translateX(-50%);
-      background: rgba(18, 18, 18, .9);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 6px 0 0 rgba(0,0,0,.16), 0 2px 4px 0 rgba(0,0,0,.16), inset 0 0 0 1px rgba(255,255,255,.06);
-    }
-
-    .menu-inferior .item {
-      position: relative;
       width: ${CIRCULO}px;
       height: ${CIRCULO}px;
+      margin-left: -${CIRCULO / 2}px;
       display: grid;
       place-items: center;
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: transparent;
-      color: rgba(255, 255, 255, .7);
-      cursor: pointer;
-      text-decoration: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: color .15s ease, background .15s ease, transform .12s ease;
-    }
-    .menu-inferior .item:hover { color: #fff; background: rgba(255, 255, 255, .06); }
-    .menu-inferior .item:active { transform: scale(.94); }
-    .menu-inferior .item:focus-visible { outline: 3px solid #88A024; outline-offset: 2px; }
-    .menu-inferior .item svg.icono-menu { width: 22px; height: 22px;
-      fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-    /* Botón home: círculo verde primario */
-    .menu-inferior .home-general {
       background: #ADD010;
       color: #000;
+      box-shadow: 0 6px 0 0 rgba(0,0,0,.16), 0 2px 4px 0 rgba(0,0,0,.16);   /* shadow 03 big */
+      cursor: pointer;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
     }
-    .menu-inferior .home-general:hover { background: #B8DA1E; color: #000; }
-    .home-general.cargando { transform: scale(.94); }
-    /* Anillo que se llena durante la presión larga, por fuera del círculo */
-    .home-general .anillo { position: absolute; inset: -5px; width: ${CIRCULO + 10}px; height: ${CIRCULO + 10}px; transform: rotate(-90deg); pointer-events: none; }
-    .home-general .anillo circle { fill: none; stroke-width: 3; }
-    .home-general .anillo .progreso {
-      stroke: #ADD010; stroke-linecap: round;
-      stroke-dasharray: 182.2; stroke-dashoffset: 182.2;
+    .home-general:hover { background: #B8DA1E; }
+    .home-general:active, .home-general.presionado {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 0 rgba(0,0,0,.16);
     }
-    .home-general.cargando .anillo .progreso { stroke-dashoffset: 0; transition: stroke-dashoffset ${DURACION}ms linear; }
-    .menu-inferior .home-general.completo { background: #fff; }
+    .home-general:focus-visible { outline: 3px solid #88A024; outline-offset: 3px; }
+    .home-general svg { width: 24px; height: 24px;
+      fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+    /* Aviso con barra de carga, encima del botón */
     .home-aviso {
       position: fixed;
       left: 50%;
-      bottom: ${ABAJO + ALTO + 12}px;
+      bottom: ${ABAJO + CIRCULO + 16}px;
       z-index: 50;
+      width: 220px;
+      padding: 10px 12px 12px;
+      border-radius: 12px;
       transform: translate(-50%, 8px);
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: rgba(0,0,0,.8);
+      background: rgba(0, 0, 0, .85);
       color: #fff;
       font: 400 12px/16px "Roboto", system-ui, sans-serif;
-      white-space: nowrap;
+      text-align: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity .2s ease, transform .2s ease;
+      transition: opacity .15s ease, transform .15s ease;
     }
     .home-aviso.visible { opacity: 1; transform: translate(-50%, 0); }
+    .home-aviso .texto { display: block; margin-bottom: 8px; }
+    .home-aviso .pista {
+      display: block;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, .2);
+      overflow: hidden;
+    }
+    .home-aviso .relleno {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 3px;
+      background: #ADD010;
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
   `;
   document.head.appendChild(estilos);
 
-  const icono = (rutas) => `<svg class="icono-menu" viewBox="0 0 24 24" aria-hidden="true">${rutas}</svg>`;
-
-  // ---- Menú ----
-  const menu = document.createElement('nav');
-  menu.className = 'menu-inferior';
-  menu.setAttribute('aria-label', 'Menú inferior');
-
   const boton = document.createElement('button');
   boton.type = 'button';
-  boton.className = 'item home-general';
-  boton.setAttribute('aria-label', 'Home. Toca para ir al home del MK; mantén 2,5 segundos para ir a Principal');
-  boton.innerHTML = `
-    <svg class="anillo" viewBox="0 0 62 62" aria-hidden="true">
-      <circle class="progreso" cx="31" cy="31" r="29" />
-    </svg>
-    ${icono('<path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />')}`;
-
-  menu.append(boton);
+  boton.className = 'home-general';
+  boton.setAttribute('aria-label', 'Home. Toca para ir al home del MK; mantén 1,5 segundos para ir a Principal');
+  boton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+    </svg>`;
 
   const aviso = document.createElement('div');
   aviso.className = 'home-aviso';
-  aviso.setAttribute('aria-hidden', 'true');
+  aviso.setAttribute('role', 'status');
+  aviso.innerHTML = `<span class="texto"></span><span class="pista"><span class="relleno"></span></span>`;
+  const avisoTexto = aviso.querySelector('.texto');
+  const relleno = aviso.querySelector('.relleno');
 
   // La barrera toma el color de fondo de la página (o --fondo-inferior si la página lo define)
   const zona = document.createElement('div');
@@ -155,20 +141,44 @@
     lienzo.classList.add('con-home');
   }
 
-  contenedor.append(zona, aviso, menu);
+  contenedor.append(zona, aviso, boton);
 
-  // ---- Toque / presión larga del botón home ----
-  let temporizador = null;
-  let temporizadorAviso = null;
+  // ---- Toque / presión larga ----
+  let inicio = 0;
+  let cuadro = null;
   let presionado = false;
   let completado = false;
+  let ocultarAviso = null;
 
-  function reiniciar() {
-    clearTimeout(temporizador);
-    clearTimeout(temporizadorAviso);
+  function mostrarAviso(texto) {
+    clearTimeout(ocultarAviso);
+    avisoTexto.textContent = texto;
+    aviso.classList.add('visible');
+  }
+
+  function detener() {
+    cancelAnimationFrame(cuadro);
     presionado = false;
-    boton.classList.remove('cargando');
-    aviso.classList.remove('visible');
+    boton.classList.remove('presionado');
+  }
+
+  // Avanza la barra de carga mientras se mantiene presionado
+  function avanzar(ahora) {
+    if (!presionado) return;
+    const t = Math.min(1, (ahora - inicio) / DURACION);
+    relleno.style.transform = `scaleX(${t})`;
+    if (ahora - inicio > TOQUE && !aviso.classList.contains('visible')) {
+      mostrarAviso('Mantén para ir a Principal');
+    }
+    if (t >= 1) {
+      completado = true;
+      detener();
+      avisoTexto.textContent = 'Yendo a Principal…';
+      if (navigator.vibrate) navigator.vibrate(40);
+      window.location.href = destinoInicio;
+      return;
+    }
+    cuadro = requestAnimationFrame(avanzar);
   }
 
   boton.addEventListener('pointerdown', (e) => {
@@ -177,41 +187,45 @@
     try { boton.setPointerCapture(e.pointerId); } catch (_) {}
     presionado = true;
     completado = false;
-    void boton.offsetWidth;            // reinicia la transición del anillo
-    boton.classList.add('cargando');
-
-    // Si sigue presionado un momento, se explica qué está pasando
-    temporizadorAviso = setTimeout(() => {
-      aviso.textContent = 'Mantén 2,5 s para ir a Principal';
-      aviso.classList.add('visible');
-    }, 400);
-
-    temporizador = setTimeout(() => {
-      completado = true;
-      boton.classList.add('completo');
-      aviso.textContent = 'Yendo a Principal…';
-      if (navigator.vibrate) navigator.vibrate(40);
-      window.location.href = destinoInicio;
-    }, DURACION);
+    inicio = performance.now();
+    relleno.style.transform = 'scaleX(0)';
+    boton.classList.add('presionado');
+    cuadro = requestAnimationFrame(avanzar);
   });
 
   boton.addEventListener('pointerup', () => {
     if (!presionado) return;
-    reiniciar();
-    if (!completado) window.location.href = destinoMK;   // toque normal
+    const duro = performance.now() - inicio;
+    detener();
+    if (completado) return;
+    if (duro <= TOQUE) {
+      // Toque corto: home del MK
+      aviso.classList.remove('visible');
+      window.location.href = destinoMK;
+    } else {
+      // Se mantuvo y se soltó antes de tiempo: se cancela y se queda en la pantalla
+      mostrarAviso('Cancelado');
+      relleno.style.transform = 'scaleX(0)';
+      ocultarAviso = setTimeout(() => aviso.classList.remove('visible'), 700);
+    }
   });
 
-  boton.addEventListener('pointercancel', reiniciar);
+  boton.addEventListener('pointercancel', () => {
+    detener();
+    aviso.classList.remove('visible');
+  });
   boton.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // Teclado (Enter / Espacio): actúa como toque normal
+  // Teclado (Enter / Espacio): actúa como toque corto
   boton.addEventListener('click', (e) => {
     if (e.detail === 0) window.location.href = destinoMK;
   });
 
-  // Al volver con el botón "atrás" del navegador, deja el botón limpio
+  // Al volver con el botón "atrás" del navegador, deja todo limpio
   window.addEventListener('pageshow', () => {
-    reiniciar();
-    boton.classList.remove('completo');
+    detener();
+    completado = false;
+    aviso.classList.remove('visible');
+    relleno.style.transform = 'scaleX(0)';
   });
 })();
