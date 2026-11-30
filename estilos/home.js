@@ -1,0 +1,145 @@
+// Botón home general
+// - Toque normal: va al home del MK actual (atributo data-home del <body>, p. ej. "/mk1/").
+// - Mantener presionado 5 segundos: va a la pantalla de inicio general ("/").
+(function () {
+  const DURACION = 5000;
+  const destinoMK = document.body.dataset.home || '/';
+  const destinoInicio = '/';
+  const contenedor = document.getElementById('lienzo') || document.body;
+
+  const estilos = document.createElement('style');
+  estilos.textContent = `
+    .home-general {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      z-index: 50;
+      width: 64px;
+      height: 64px;
+      margin-left: -32px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #000;
+      color: #ADD010;
+      box-shadow: 0 6px 0 0 rgba(0,0,0,.16), 0 2px 4px 0 rgba(0,0,0,.16);
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .home-general:active, .home-general.cargando { transform: translateY(3px) scale(.96); box-shadow: 0 2px 0 0 rgba(0,0,0,.16); }
+    .home-general:focus-visible { outline: 3px solid #88A024; outline-offset: 3px; }
+    .home-general .casa { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px;
+      fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    /* Anillo que se llena durante los 5 segundos */
+    .home-general .anillo { position: absolute; inset: 0; width: 64px; height: 64px; transform: rotate(-90deg); }
+    .home-general .anillo circle { fill: none; stroke-width: 4; }
+    .home-general .anillo .pista { stroke: rgba(173,208,16,.18); }
+    .home-general .anillo .progreso {
+      stroke: #ADD010; stroke-linecap: round;
+      stroke-dasharray: 182.2; stroke-dashoffset: 182.2;
+    }
+    .home-general.cargando .anillo .progreso { stroke-dashoffset: 0; transition: stroke-dashoffset ${DURACION}ms linear; }
+    .home-general.completo { background: #ADD010; color: #000; }
+
+    .home-aviso {
+      position: absolute;
+      left: 50%;
+      bottom: 104px;
+      z-index: 50;
+      transform: translate(-50%, 8px);
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(0,0,0,.8);
+      color: #fff;
+      font: 400 12px/16px "Roboto", system-ui, sans-serif;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .home-aviso.visible { opacity: 1; transform: translate(-50%, 0); }
+  `;
+  document.head.appendChild(estilos);
+
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = 'home-general';
+  boton.setAttribute('aria-label', 'Home. Toca para ir al home del MK; mantén 5 segundos para ir al inicio');
+  boton.innerHTML = `
+    <svg class="anillo" viewBox="0 0 64 64" aria-hidden="true">
+      <circle class="pista" cx="32" cy="32" r="29" />
+      <circle class="progreso" cx="32" cy="32" r="29" />
+    </svg>
+    <svg class="casa" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+    </svg>`;
+
+  const aviso = document.createElement('div');
+  aviso.className = 'home-aviso';
+  aviso.setAttribute('aria-hidden', 'true');
+
+  contenedor.appendChild(aviso);
+  contenedor.appendChild(boton);
+
+  let temporizador = null;
+  let temporizadorAviso = null;
+  let presionado = false;
+  let completado = false;
+
+  function reiniciar() {
+    clearTimeout(temporizador);
+    clearTimeout(temporizadorAviso);
+    presionado = false;
+    boton.classList.remove('cargando');
+    aviso.classList.remove('visible');
+  }
+
+  boton.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    try { boton.setPointerCapture(e.pointerId); } catch (_) {}
+    presionado = true;
+    completado = false;
+    void boton.offsetWidth;            // reinicia la transición del anillo
+    boton.classList.add('cargando');
+
+    // Si sigue presionado un momento, se explica qué está pasando
+    temporizadorAviso = setTimeout(() => {
+      aviso.textContent = 'Mantén 5 s para volver al inicio';
+      aviso.classList.add('visible');
+    }, 400);
+
+    temporizador = setTimeout(() => {
+      completado = true;
+      boton.classList.add('completo');
+      aviso.textContent = 'Volviendo al inicio…';
+      if (navigator.vibrate) navigator.vibrate(40);
+      window.location.href = destinoInicio;
+    }, DURACION);
+  });
+
+  boton.addEventListener('pointerup', () => {
+    if (!presionado) return;
+    reiniciar();
+    if (!completado) window.location.href = destinoMK;   // toque normal
+  });
+
+  boton.addEventListener('pointercancel', reiniciar);
+  boton.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // Teclado (Enter / Espacio): actúa como toque normal
+  boton.addEventListener('click', (e) => {
+    if (e.detail === 0) window.location.href = destinoMK;
+  });
+
+  // Al volver con el botón "atrás" del navegador, deja el botón limpio
+  window.addEventListener('pageshow', () => {
+    reiniciar();
+    boton.classList.remove('completo');
+  });
+})();

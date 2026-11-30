@@ -3,217 +3,102 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Losa Flotante · Inicio</title>
+  <title>Juguetería · Inicio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilos/sistema.css" />
   <style>
+    :root {
+      --fondo-inicio: #071214;
+      --teal: #1a8a8a;
+      --placeholder: #d9d9d9;
+    }
+    body { background: #030a0b; }
+
     #lienzo {
+      background: var(--fondo-inicio);
+      overflow-y: auto;
+      scrollbar-width: none;
+      font-family: "Poppins", system-ui, sans-serif;
+    }
+    #lienzo::-webkit-scrollbar { display: none; }
+
+    .encabezado { padding: 36px 28px 12px; color: var(--teal); }
+    .encabezado h1 { margin: 0; font: 700 24px/1.25 "Poppins", system-ui, sans-serif; }
+    .encabezado p  { margin: 4px 0 0; font: 600 14px/1.3 "Poppins", system-ui, sans-serif; }
+
+    .tarjetas {
       display: flex;
       flex-direction: column;
-      background: var(--black);
+      gap: 14px;
+      padding: 0 28px 40px;
     }
 
-    /* Barra superior negra */
-    .barra {
+    .tarjeta {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 52px 20px 20px;
-    }
-    .barra .menu {
-      background: transparent;
-      color: var(--white);
-      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35);
-    }
-    .marca {
-      padding: 2px 10px;
-      border-radius: var(--radius-8);
-      background: var(--green-100);
-      color: var(--black);
-    }
-    .avatar {
-      width: 44px;
-      height: 44px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: var(--white);
-      color: var(--black);
-    }
-
-    /* Panel verde de bienvenida */
-    .hero {
-      padding: 24px 20px 56px;
-      border-radius: var(--radius-32) var(--radius-32) 0 0;
-      background: var(--green-100);
-    }
-    .hero .etiqueta { margin: 0 0 4px; color: var(--black-100); }
-    .hero h1 { margin: 0 0 8px; }
-    .hero p { margin: 0; color: var(--black-100); }
-
-    /* Hoja blanca con los apartados */
-    .hoja {
-      flex: 1;
-      margin-top: -32px;
-      padding: 24px 20px;
-      border-radius: var(--radius-32) var(--radius-32) 0 0;
-      background: var(--white);
-    }
-    .hoja-titulo {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin: 0 0 16px;
-    }
-    .hoja-titulo h2 { margin: 0; }
-    .hoja-titulo span { color: var(--gray-400); }
-
-    .apartados { display: flex; flex-direction: column; gap: 12px; }
-
-    /* Tarjeta-botón de cada apartado */
-    .apartado {
-      display: grid;
-      grid-template-columns: 64px 1fr 44px;
-      align-items: center;
-      gap: 16px;
-      height: 112px;
-      padding: 16px;
-      border-radius: var(--radius-16);
-      background: var(--background);
-      color: var(--black);
+      align-items: flex-start;
+      height: 152px;
+      padding: 18px 18px;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--teal);
+      font: 700 24px/1.15 "Poppins", system-ui, sans-serif;
       text-decoration: none;
-      cursor: pointer;
+      box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .14), 0 6px 18px rgba(0, 0, 0, .35);
       scale: 0;
       opacity: 0;
-      transition: translate .12s ease, box-shadow .12s ease, background .12s ease;
+      transition: filter .15s ease, translate .12s ease;
       -webkit-tap-highlight-color: transparent;
     }
-    .apartado:hover { background: var(--gray-100); }
-    .apartado:active { translate: 0 2px; }
-    .apartado.inactivo { cursor: default; }
+    a.tarjeta:hover { filter: brightness(.97); }
+    a.tarjeta:active { translate: 0 2px; }
+    .tarjeta.corta { height: 75px; }
+    .tarjeta.vacia { background: var(--placeholder); }
 
-    .apartado .tile {
-      width: 64px;
-      height: 64px;
-      display: grid;
-      place-items: center;
-      border-radius: var(--radius-16);
-      background: var(--black);
-      color: var(--green-100);
-    }
-    .apartado .tile svg { width: 30px; height: 30px; }
-    .apartado .texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .apartado .texto small { color: var(--gray-400); }
-    .apartado .ir { pointer-events: none; }
-
-    /* Apartado destacado: Mantenimiento en verde primario */
-    .apartado.destacado { background: var(--green-100); box-shadow: var(--shadow-02-soft); }
-    .apartado.destacado:hover { background: #B8DA1E; }
-    .apartado.destacado:active { translate: 0 4px; box-shadow: 0 2px 0 0 rgba(0, 0, 0, .16); }
-    .apartado.destacado .texto small { color: var(--black-100); }
-
-    /* Aparición: de pequeño a grande con un pequeño rebote */
-    .entrar .apartado { animation: crecer 700ms cubic-bezier(.2, .9, .25, 1) forwards; }
-    .entrar .apartado:nth-child(1) { animation-delay: 200ms; }
-    .entrar .apartado:nth-child(2) { animation-delay: 380ms; }
-    .entrar .apartado:nth-child(3) { animation-delay: 560ms; }
+    /* Aparición: de pequeño a grande, una tras otra */
+    .entrar .tarjeta { animation: crecer 650ms cubic-bezier(.2, .9, .25, 1) forwards; }
+    .entrar .tarjeta:nth-child(1) { animation-delay: 150ms; }
+    .entrar .tarjeta:nth-child(2) { animation-delay: 290ms; }
+    .entrar .tarjeta:nth-child(3) { animation-delay: 430ms; }
+    .entrar .tarjeta:nth-child(4) { animation-delay: 570ms; }
+    .entrar .tarjeta:nth-child(5) { animation-delay: 710ms; }
+    .entrar .tarjeta:nth-child(6) { animation-delay: 850ms; }
     @keyframes crecer {
       0%   { scale: 0;    opacity: 0; }
-      45%  { scale: 1.06; opacity: 1; }
+      45%  { scale: 1.05; opacity: 1; }
       70%  { scale: .98; }
       85%  { scale: 1.01; }
       100% { scale: 1;    opacity: 1; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .entrar .apartado { animation-duration: 1ms; animation-delay: 0ms !important; }
+      .entrar .tarjeta { animation-duration: 1ms; animation-delay: 0ms !important; }
     }
-
-    .ayuda { margin: 0; color: var(--gray-500); }
   </style>
 </head>
-<body data-reserva="40">
+<body>
   <div id="marco">
     <main id="lienzo">
-      <header class="barra">
-        <button class="nav-control menu" type="button" aria-label="Menú">
-          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" /></svg>
-        </button>
-        <span class="marca subtitle-20-semi">Losa Flotante</span>
-        <span class="avatar body-16-semi" aria-label="Perfil">LF</span>
+      <header class="encabezado">
+        <h1>Bienvenido Enrique</h1>
+        <p>¿Qué ideas tenemos para hoy?</p>
       </header>
 
-      <section class="hero">
-        <p class="etiqueta body-12">Panel de control</p>
-        <h1 class="heading">Bienvenido</h1>
-        <p class="body-16">Elige un apartado para continuar.</p>
-      </section>
-
-      <section class="hoja">
-        <div class="hoja-titulo">
-          <h2 class="subtitle-20-semi">Apartados</h2>
-          <span class="body-16">3</span>
-        </div>
-
-        <nav class="apartados" aria-label="Apartados">
-          <a class="apartado destacado" href="mantenimiento.html">
-            <span class="tile">
-              <!-- Llave -->
-              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>
-            </span>
-            <span class="texto">
-              <span class="subtitle-20-semi">Mantenimiento</span>
-              <small class="body-12">Equipos y órdenes de trabajo</small>
-            </span>
-            <span class="nav-control ir" aria-hidden="true">
-              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
-            </span>
-          </a>
-
-          <a class="apartado inactivo" role="link" aria-disabled="true">
-            <span class="tile">
-              <!-- Casco -->
-              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" /><path d="M14 6a6 6 0 0 1 6 6v3" /><path d="M4 15v-3a6 6 0 0 1 6-6" /><rect x="2" y="15" width="20" height="4" rx="1" /></svg>
-            </span>
-            <span class="texto">
-              <span class="subtitle-20-semi">Operarios</span>
-              <small class="body-12">Turnos y personal en planta</small>
-            </span>
-            <span class="nav-control ir" aria-hidden="true">
-              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
-            </span>
-          </a>
-
-          <a class="apartado inactivo" role="link" aria-disabled="true">
-            <span class="tile">
-              <!-- Engranaje -->
-              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2" /><path d="M12 2v2M12 22v-2M17 20.66l-1-1.73M11 10.27 7 3.34M20.66 17l-1.73-1M3.34 7l1.73 1M14 12h8M2 12h2M20.66 7l-1.73 1M3.34 17l1.73-1M17 3.34l-1 1.73M11 13.73l-4 6.93" /></svg>
-            </span>
-            <span class="texto">
-              <span class="subtitle-20-semi">Equipo de Ingeniería</span>
-              <small class="body-12">Proyectos y soporte técnico</small>
-            </span>
-            <span class="nav-control ir" aria-hidden="true">
-              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
-            </span>
-          </a>
-        </nav>
-      </section>
+      <nav class="tarjetas" aria-label="Proyectos">
+        <a class="tarjeta corta" href="/patio/">Patio de juegos</a>
+        <a class="tarjeta" href="/mk1/">MK 1</a>
+        <!-- Espacios para próximos MK -->
+        <div class="tarjeta vacia" aria-hidden="true"></div>
+        <div class="tarjeta vacia" aria-hidden="true"></div>
+        <div class="tarjeta vacia" aria-hidden="true"></div>
+        <div class="tarjeta vacia" aria-hidden="true"></div>
+      </nav>
     </main>
   </div>
-  <p class="ayuda body-12">Toca el panel verde para repetir la animación</p>
 
   <script src="estilos/escala.js"></script>
   <script>
-    const lienzo = document.getElementById('lienzo');
-    function aparecer() {
-      lienzo.classList.remove('entrar');
-      void lienzo.offsetWidth;
-      lienzo.classList.add('entrar');
-    }
-    document.querySelector('.hero').addEventListener('click', aparecer);
-    aparecer();
+    document.getElementById('lienzo').classList.add('entrar');
   </script>
 </body>
 </html>
