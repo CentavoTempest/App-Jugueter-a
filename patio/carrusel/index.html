@@ -134,13 +134,26 @@
 
     cartas.forEach(() => puntos.appendChild(document.createElement('span')));
 
-    let pos = 0;             // posición actual (puede ser decimal durante el gesto)
-    let animacion = null;
+    // Física del giro
+    const FRICCION = 2.6;          // cuánto frena la inercia (por segundo): más alto = se detiene antes
+    const V_ACOMODO = 1.8;         // por debajo de esta velocidad (cartas/s) deja de girar libre y se acomoda
+    const RIGIDEZ = 160;           // resorte que acomoda la carta al final
+    const AMORTIGUACION = 2 * Math.sqrt(RIGIDEZ);   // amortiguación crítica: llega sin rebotar de más
+    const V_MAX = 30;              // velocidad máxima del giro (cartas/s)
 
-    // Coloca cada carta según su distancia a la posición actual
+    let pos = 0;             // posición continua; el carrusel da la vuelta, así que no tiene límites
+    let velocidad = 0;       // cartas por segundo
+    let animacion = null;
+    let indiceMostrado = -1;
+
+    const modulo = (a, n) => ((a % n) + n) % n;
+
+    // Coloca cada carta según su distancia (circular) a la posición actual
     function dibujar() {
       cartas.forEach((carta, i) => {
-        const rel = i - pos;
+        // Distancia más corta dando la vuelta: después de la última viene la primera
+        let rel = modulo(i - pos, N);
+        if (rel > N / 2) rel -= N;
         const dist = Math.abs(rel);
         const lado = Math.sign(rel);
         const t = Math.min(dist, 1);
@@ -157,38 +170,53 @@
         carta.classList.toggle('actual', dist < .5);
         carta.setAttribute('aria-hidden', dist < .5 ? 'false' : 'true');
       });
+      actualizarIndicador();
     }
 
-    function actualizarTexto() {
-      const i = Math.round(pos);
+    // Puntos y texto siguen a la carta que está al frente en cada instante, también mientras gira
+    function actualizarIndicador() {
+      const i = modulo(Math.round(pos), N);
+      if (i === indiceMostrado) return;
+      indiceMostrado = i;
       [...puntos.children].forEach((p, j) => p.classList.toggle('activo', j === i));
       const nombre = cartas[i].querySelector('h2').textContent;
       descripcion.textContent = `Texto de ejemplo para ${nombre}. Aquí irá la descripción del proyecto.`;
     }
 
-    // Lleva la posición hasta una carta con desaceleración suave
-    function irA(destino) {
-      destino = Math.max(0, Math.min(N - 1, destino));
+    // Movimiento con física:
+    // 1) giro libre con inercia que se va frenando por fricción;
+    // 2) cuando va lento, un resorte acomoda la carta más cercana a donde se iba a detener.
+    function mover(velocidadInicial, destinoFijo = null) {
       cancelAnimationFrame(animacion);
-      const inicio = pos;
-      const t0 = performance.now();
-      const duracion = 420;
+      velocidad = Math.max(-V_MAX, Math.min(V_MAX, velocidadInicial));
+      let destino = destinoFijo;
+      let anterior = performance.now();
+
       function paso(ahora) {
-        const t = Math.min(1, (ahora - t0) / duracion);
-        const suave = 1 - Math.pow(1 - t, 3);
-        pos = inicio + (destino - inicio) * suave;
+        const dt = Math.min((ahora - anterior) / 1000, 1 / 30);
+        anterior = ahora;
+
+        if (destino === null) {
+          velocidad *= Math.exp(-FRICCION * dt);
+          pos += velocidad * dt;
+          if (Math.abs(velocidad) < V_ACOMODO) {
+            destino = Math.round(pos + velocidad / FRICCION);   // donde se detendría por sí sola
+          }
+        } else {
+          const aceleracion = -RIGIDEZ * (pos - destino) - AMORTIGUACION * velocidad;
+          velocidad += aceleracion * dt;
+          pos += velocidad * dt;
+          if (Math.abs(pos - destino) < .0005 && Math.abs(velocidad) < .005) {
+            pos = modulo(destino, N);    // deja la posición en 0..N-1 sin cambiar lo que se ve
+            velocidad = 0;
+            dibujar();
+            return;
+          }
+        }
         dibujar();
-        if (t < 1) animacion = requestAnimationFrame(paso);
-        else { pos = destino; dibujar(); actualizarTexto(); }
+        animacion = requestAnimationFrame(paso);
       }
       animacion = requestAnimationFrame(paso);
-    }
-
-    // Resistencia elástica al arrastrar más allá de la primera o la última carta
-    function elastico(p) {
-      if (p < 0) return -(1 - 1 / (1 - p * .9)) * .6;
-      if (p > N - 1) return (N - 1) + (1 - 1 / (1 + (p - (N - 1)) * .9)) * .6;
-      return p;
     }
 
     // ---- Gesto de arrastre ----
@@ -197,48 +225,56 @@
 
     escenario.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      cancelAnimationFrame(animacion);
+      cancelAnimationFrame(animacion);     // atrapar el carrusel aunque esté girando
+      velocidad = 0;
       escenario.setPointerCapture(e.pointerId);
       escenario.classList.add('arrastrando');
-      arrastre = { x0: e.clientX, pos0: Math.round(pos * 1000) / 1000, ultX: e.clientX, ultT: performance.now(), vel: 0 };
+      arrastre = { x0: e.clientX, pos0: pos, muestras: [{ x: e.clientX, t: performance.now() }] };
     });
 
     escenario.addEventListener('pointermove', (e) => {
       if (!arrastre) return;
-      const dx = (e.clientX - arrastre.x0) / escala();
       const ahora = performance.now();
-      const dt = Math.max(1, ahora - arrastre.ultT);
-      arrastre.vel = ((e.clientX - arrastre.ultX) / escala()) / dt;   // px por ms
-      arrastre.ultX = e.clientX;
-      arrastre.ultT = ahora;
-      pos = elastico(arrastre.pos0 - dx / PASO);
+      arrastre.muestras.push({ x: e.clientX, t: ahora });
+      // Solo los últimos 100 ms cuentan para la velocidad del lanzamiento
+      while (arrastre.muestras.length > 2 && ahora - arrastre.muestras[0].t > 100) arrastre.muestras.shift();
+      const dx = (e.clientX - arrastre.x0) / escala();
+      pos = arrastre.pos0 - dx / PASO;
       dibujar();
     });
 
     function soltar(e) {
       if (!arrastre) return;
       escenario.classList.remove('arrastrando');
+      const ahora = performance.now();
+      const m = arrastre.muestras;
+      const primera = m[0];
+      const ultima = m[m.length - 1];
+      const reciente = ahora - ultima.t < 60;   // si el dedo se quedó quieto antes de soltar, no hay lanzamiento
+      const pxPorMs = reciente && ultima.t > primera.t ? (ultima.x - primera.x) / (ultima.t - primera.t) / escala() : 0;
+      const vLanzamiento = -(pxPorMs * 1000) / PASO;     // cartas por segundo
       const dx = (e.clientX - arrastre.x0) / escala();
       const base = Math.round(arrastre.pos0);
-      let destino = Math.round(pos);
-      // Un deslizamiento corto o rápido también cambia de carta
-      if (destino === base && (Math.abs(dx) > 40 || Math.abs(arrastre.vel) > .4)) {
-        destino = base + (dx < 0 ? 1 : -1);
-      }
       arrastre = null;
-      irA(destino);
+
+      if (Math.abs(vLanzamiento) >= V_ACOMODO) {
+        mover(vLanzamiento);                  // deslizamiento rápido: gira con inercia
+      } else {
+        let destino = Math.round(pos);
+        if (destino === base && Math.abs(dx) > 40) destino = base + (dx < 0 ? 1 : -1);   // arrastre corto también cambia
+        mover(vLanzamiento, destino);
+      }
     }
     escenario.addEventListener('pointerup', soltar);
     escenario.addEventListener('pointercancel', soltar);
 
     // Flechas del teclado
     escenario.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); irA(Math.round(pos) + 1); }
-      if (e.key === 'ArrowLeft')  { e.preventDefault(); irA(Math.round(pos) - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); mover(0, Math.round(pos) + 1); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); mover(0, Math.round(pos) - 1); }
     });
 
     dibujar();
-    actualizarTexto();
   </script>
 </body>
 </html>
