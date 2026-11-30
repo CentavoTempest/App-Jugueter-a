@@ -1,18 +1,16 @@
-// Menú inferior flotante con el botón home general
+// Menú inferior flotante: solo el botón home general
 // - Home (círculo verde):
 //     · toque normal: va al home del MK actual (atributo data-home del <body>,
 //       ruta relativa a la página, p. ej. "./" o "../").
-//     · mantener presionado 3 segundos: va a Principal (la raíz de la app).
-// - Principal, Patio de juegos y Atrás: accesos directos.
+//     · mantener presionado 2,5 segundos: va a Principal (la raíz de la app).
 // Las rutas son relativas para que funcione igual en Vercel y en GitHub Pages,
 // donde la app vive dentro de /App-Jugueter-a/.
 (function () {
-  const DURACION = 3000;
+  const DURACION = 2500;   // ms de presión para ir a Principal
   // Este archivo está en <raíz>/estilos/home.js, así que la raíz es la carpeta de arriba
   const raiz = new URL('../', document.currentScript.src).href;
   const destinoMK = new URL(document.body.dataset.home || './', window.location.href).href;
   const destinoInicio = raiz;
-  const destinoPatio = new URL('patio/', raiz).href;
 
   // El menú vive en #marco (no se desplaza con el contenido de #lienzo)
   const contenedor = document.getElementById('marco') || document.body;
@@ -81,12 +79,6 @@
     .menu-inferior .item:focus-visible { outline: 3px solid #88A024; outline-offset: 2px; }
     .menu-inferior .item svg.icono-menu { width: 22px; height: 22px;
       fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    /* Sección actual: blanco con un punto verde debajo */
-    .menu-inferior .item.actual { color: #fff; }
-    .menu-inferior .item.actual::after {
-      content: ""; position: absolute; bottom: 6px; left: 50%;
-      width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #ADD010;
-    }
 
     /* Botón home: círculo verde primario */
     .menu-inferior .home-general {
@@ -99,7 +91,7 @@
     }
     .menu-inferior .home-general:hover { background: #B8DA1E; color: #000; }
     .home-general.cargando { transform: scale(.94); }
-    /* Anillo que se llena durante los 3 segundos, por fuera del círculo */
+    /* Anillo que se llena durante la presión larga, por fuera del círculo */
     .home-general .anillo { position: absolute; inset: -5px; width: ${CIRCULO + 10}px; height: ${CIRCULO + 10}px; transform: rotate(-90deg); pointer-events: none; }
     .home-general .anillo circle { fill: none; stroke-width: 3; }
     .home-general .anillo .progreso {
@@ -139,42 +131,14 @@
   const boton = document.createElement('button');
   boton.type = 'button';
   boton.className = 'item home-general';
-  boton.setAttribute('aria-label', 'Home. Toca para ir al home del MK; mantén 3 segundos para ir a Principal');
+  boton.setAttribute('aria-label', 'Home. Toca para ir al home del MK; mantén 2,5 segundos para ir a Principal');
   boton.innerHTML = `
     <svg class="anillo" viewBox="0 0 62 62" aria-hidden="true">
       <circle class="progreso" cx="31" cy="31" r="29" />
     </svg>
     ${icono('<path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />')}`;
 
-  const enlace = (href, etiqueta, rutas, actual) => {
-    const a = document.createElement('a');
-    a.className = 'item' + (actual ? ' actual' : '');
-    a.href = href;
-    a.setAttribute('aria-label', etiqueta);
-    a.title = etiqueta;
-    if (actual) a.setAttribute('aria-current', 'page');
-    a.innerHTML = icono(rutas);
-    return a;
-  };
-  const enPatio = window.location.href.startsWith(destinoPatio);
-
-  const principal = enlace(destinoInicio, 'Principal',
-    '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />', false);
-  const patio = enlace(destinoPatio, 'Patio de juegos',
-    '<path d="M9 3h6M10 3v6.5L4.6 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.4-2.6L14 9.5V3" /><path d="M7.5 15h9" />', enPatio);
-
-  const atras = document.createElement('button');
-  atras.type = 'button';
-  atras.className = 'item';
-  atras.setAttribute('aria-label', 'Atrás');
-  atras.title = 'Atrás';
-  atras.innerHTML = icono('<path d="M19 12H5" /><path d="m12 19-7-7 7-7" />');
-  atras.addEventListener('click', () => {
-    if (window.history.length > 1) window.history.back();
-    else window.location.href = destinoMK;
-  });
-
-  menu.append(boton, principal, patio, atras);
+  menu.append(boton);
 
   const aviso = document.createElement('div');
   aviso.className = 'home-aviso';
@@ -218,7 +182,7 @@
 
     // Si sigue presionado un momento, se explica qué está pasando
     temporizadorAviso = setTimeout(() => {
-      aviso.textContent = 'Mantén 3 s para ir a Principal';
+      aviso.textContent = 'Mantén 2,5 s para ir a Principal';
       aviso.classList.add('visible');
     }, 400);
 
