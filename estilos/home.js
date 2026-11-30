@@ -1,10 +1,15 @@
 // Botón home general
-// - Toque normal: va al home del MK actual (atributo data-home del <body>, p. ej. "/mk1/").
-// - Mantener presionado 3 segundos: va a Principal ("/").
+// - Toque normal: va al home del MK actual (atributo data-home del <body>,
+//   ruta relativa a la página, p. ej. "./" o "../").
+// - Mantener presionado 3 segundos: va a Principal (la raíz de la app).
+// Las rutas son relativas para que funcione igual en Vercel y en GitHub Pages,
+// donde la app vive dentro de /App-Jugueter-a/.
 (function () {
   const DURACION = 3000;
-  const destinoMK = document.body.dataset.home || '/';
-  const destinoInicio = '/';
+  // Este archivo está en <raíz>/estilos/home.js, así que la raíz es la carpeta de arriba
+  const raiz = new URL('../', document.currentScript.src).href;
+  const destinoMK = new URL(document.body.dataset.home || './', window.location.href).href;
+  const destinoInicio = raiz;
   const contenedor = document.getElementById('lienzo') || document.body;
 
   const estilos = document.createElement('style');
