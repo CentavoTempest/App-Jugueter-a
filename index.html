@@ -31,40 +31,7 @@
     }
     .proyectos { display: flex; flex-direction: column; gap: 12px; }
 
-    /* Tarjeta-botón de cada proyecto */
-    .proyecto {
-      display: grid;
-      grid-template-columns: 56px 1fr 44px;
-      align-items: center;
-      gap: 16px;
-      padding: 16px;
-      border-radius: var(--radius-16);
-      background: var(--background);
-      color: var(--black);
-      text-decoration: none;
-      scale: 0;
-      opacity: 0;
-      transition: translate .12s ease, box-shadow .12s ease, background .12s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .proyecto:hover { background: var(--gray-100); }
-    .proyecto:active { translate: 0 2px; }
-
-    .proyecto .tile {
-      width: 56px;
-      height: 56px;
-      display: grid;
-      place-items: center;
-      border-radius: var(--radius-16);
-      background: var(--black);
-      color: var(--green-100);
-    }
-    .proyecto .tile svg { width: 26px; height: 26px; }
-    .proyecto .texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .proyecto .ir { pointer-events: none; }
-
-    /* Patio de juegos: tarjeta corta */
-    .proyecto.patio { height: 88px; }
+    /* Tarjetas: estilo base .proyecto en estilos/sistema.css */
 
     /* MK 1: tarjeta alta destacada en verde primario */
     .proyecto.mk {
@@ -84,21 +51,6 @@
       background: var(--black);
       color: var(--green-100);
     }
-
-    /* Aparición: de pequeño a grande, una tras otra */
-    .entrar .proyecto { animation: crecer 650ms cubic-bezier(.2, .9, .25, 1) forwards; }
-    .entrar .proyecto:nth-child(1) { animation-delay: 200ms; }
-    .entrar .proyecto:nth-child(2) { animation-delay: 380ms; }
-    @keyframes crecer {
-      0%   { scale: 0;    opacity: 0; }
-      45%  { scale: 1.05; opacity: 1; }
-      70%  { scale: .98; }
-      85%  { scale: 1.01; }
-      100% { scale: 1;    opacity: 1; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .entrar .proyecto { animation-duration: 1ms; animation-delay: 0ms !important; }
-    }
   </style>
 </head>
 <body>
@@ -111,7 +63,7 @@
 
       <section class="hoja">
         <nav class="proyectos" aria-label="Proyectos">
-          <a class="proyecto patio" href="/patio/">
+          <a class="proyecto corta" href="/patio/">
             <span class="tile">
               <!-- Matraz: prototipos -->
               <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.4-2.6L14 9.5V3" /><path d="M7.5 15h9" /></svg>

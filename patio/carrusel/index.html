@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carrusel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../estilos/sistema.css" />
+  <style>
+    #lienzo { background: var(--background); }
+
+    .titulo {
+      position: absolute;
+      top: 54px;
+      left: 0;
+      right: 0;
+      margin: 0;
+      text-align: center;
+    }
+
+    /* Escenario del carrusel: recibe el gesto de arrastre */
+    .escenario {
+      position: absolute;
+      top: 138px;
+      left: 0;
+      width: 402px;
+      height: 424px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    .escenario.arrastrando { cursor: grabbing; }
+    .escenario:focus-visible { outline: none; }
+    .escenario:focus-visible .carta.actual { outline: 3px solid var(--green-200); outline-offset: 4px; }
+
+    .carta {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 309px;
+      height: 424px;
+      padding: 32px 20px;
+      border-radius: var(--radius-16);
+      box-shadow: var(--shadow-03-big);
+      text-align: center;
+      will-change: transform;
+    }
+    .carta h2 { margin: 0; }
+    .carta .numero { position: absolute; left: 20px; bottom: 20px; opacity: .7; }
+    /* Velo gris para las cartas de los lados (como en la referencia) */
+    .carta .velo {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--gray-200);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .c1 { background: var(--green-100); color: var(--black); }
+    .c2 { background: var(--black);     color: var(--green-100); }
+    .c3 { background: var(--green-200); color: var(--white); }
+    .c4 { background: var(--red-200);   color: var(--white); }
+    .c5 { background: var(--yellow);    color: var(--black); }
+    .c6 { background: var(--gray-500);  color: var(--white); }
+
+    /* Indicador de posición */
+    .puntos {
+      position: absolute;
+      top: 586px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .puntos span {
+      width: 8px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--gray-200);
+      transition: width .25s ease, background .25s ease;
+    }
+    .puntos span.activo { width: 24px; background: var(--black); }
+
+    .sobre { position: absolute; top: 622px; left: 46px; right: 46px; }
+    .sobre h3 { margin: 0 0 12px; }
+    .sobre p { margin: 0; color: var(--gray-500); }
+  </style>
+</head>
+<body data-home="/patio/">
+  <div id="marco">
+    <main id="lienzo" aria-label="Carrusel">
+      <a class="nav-control volver" href="/patio/" aria-label="Volver al Patio de juegos">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+      </a>
+
+      <h1 class="titulo heading">Carrusel</h1>
+
+      <div class="escenario" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Proyectos. Arrastra a la izquierda o derecha">
+        <article class="carta c1"><h2 class="subtitle-24-semi">Percepción visual</h2><span class="numero body-12-semi">01</span><span class="velo"></span></article>
+        <article class="carta c2"><h2 class="subtitle-24-semi">Movilidad</h2><span class="numero body-12-semi">02</span><span class="velo"></span></article>
+        <article class="carta c3"><h2 class="subtitle-24-semi">Biodiversidad</h2><span class="numero body-12-semi">03</span><span class="velo"></span></article>
+        <article class="carta c4"><h2 class="subtitle-24-semi">Materiales</h2><span class="numero body-12-semi">04</span><span class="velo"></span></article>
+        <article class="carta c5"><h2 class="subtitle-24-semi">Energía</h2><span class="numero body-12-semi">05</span><span class="velo"></span></article>
+        <article class="carta c6"><h2 class="subtitle-24-semi">Comunidad</h2><span class="numero body-12-semi">06</span><span class="velo"></span></article>
+      </div>
+
+      <div class="puntos" aria-hidden="true"></div>
+
+      <section class="sobre">
+        <h3 class="subtitle-24-semi">Sobre el proyecto</h3>
+        <p class="body-16" id="descripcion"></p>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../estilos/escala.js"></script>
+  <script src="../../estilos/home.js"></script>
+  <script>
+    const escenario = document.querySelector('.escenario');
+    const cartas = [...escenario.querySelectorAll('.carta')];
+    const puntos = document.querySelector('.puntos');
+    const descripcion = document.getElementById('descripcion');
+    const N = cartas.length;
+
+    const PASO = 240;        // px de arrastre equivalentes a pasar una carta
+    const ASOMO = 66;        // cuánto asoman las cartas laterales
+    const SALIDA = 170;      // cuánto se abre la carta al cruzar por delante/detrás
+    const ESCALA_LADO = .82; // tamaño de las cartas laterales
+
+    cartas.forEach(() => puntos.appendChild(document.createElement('span')));
+
+    let pos = 0;             // posición actual (puede ser decimal durante el gesto)
+    let animacion = null;
+
+    // Coloca cada carta según su distancia a la posición actual
+    function dibujar() {
+      cartas.forEach((carta, i) => {
+        const rel = i - pos;
+        const dist = Math.abs(rel);
+        const lado = Math.sign(rel);
+        const t = Math.min(dist, 1);
+        const extra = Math.max(0, dist - 1);
+
+        // Al pasar de centro a lado la carta se abre hacia afuera y luego se esconde detrás
+        const x = lado * (ASOMO * t + SALIDA * Math.sin(Math.PI * t) + 40 * extra);
+        const escala = 1 - (1 - ESCALA_LADO) * t - .1 * extra;
+
+        carta.style.transform = `translate(-50%, -50%) translateX(${x}px) scale(${escala})`;
+        carta.style.zIndex = String(100 - Math.round(dist * 10));
+        carta.style.opacity = String(Math.max(0, Math.min(1, 2 - dist)));
+        carta.querySelector('.velo').style.opacity = String(t * .85);
+        carta.classList.toggle('actual', dist < .5);
+        carta.setAttribute('aria-hidden', dist < .5 ? 'false' : 'true');
+      });
+    }
+
+    function actualizarTexto() {
+      const i = Math.round(pos);
+      [...puntos.children].forEach((p, j) => p.classList.toggle('activo', j === i));
+      const nombre = cartas[i].querySelector('h2').textContent;
+      descripcion.textContent = `Texto de ejemplo para ${nombre}. Aquí irá la descripción del proyecto.`;
+    }
+
+    // Lleva la posición hasta una carta con desaceleración suave
+    function irA(destino) {
+      destino = Math.max(0, Math.min(N - 1, destino));
+      cancelAnimationFrame(animacion);
+      const inicio = pos;
+      const t0 = performance.now();
+      const duracion = 420;
+      function paso(ahora) {
+        const t = Math.min(1, (ahora - t0) / duracion);
+        const suave = 1 - Math.pow(1 - t, 3);
+        pos = inicio + (destino - inicio) * suave;
+        dibujar();
+        if (t < 1) animacion = requestAnimationFrame(paso);
+        else { pos = destino; dibujar(); actualizarTexto(); }
+      }
+      animacion = requestAnimationFrame(paso);
+    }
+
+    // Resistencia elástica al arrastrar más allá de la primera o la última carta
+    function elastico(p) {
+      if (p < 0) return -(1 - 1 / (1 - p * .9)) * .6;
+      if (p > N - 1) return (N - 1) + (1 - 1 / (1 + (p - (N - 1)) * .9)) * .6;
+      return p;
+    }
+
+    // ---- Gesto de arrastre ----
+    let arrastre = null;
+    const escala = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--escala')) || 1;
+
+    escenario.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      cancelAnimationFrame(animacion);
+      escenario.setPointerCapture(e.pointerId);
+      escenario.classList.add('arrastrando');
+      arrastre = { x0: e.clientX, pos0: Math.round(pos * 1000) / 1000, ultX: e.clientX, ultT: performance.now(), vel: 0 };
+    });
+
+    escenario.addEventListener('pointermove', (e) => {
+      if (!arrastre) return;
+      const dx = (e.clientX - arrastre.x0) / escala();
+      const ahora = performance.now();
+      const dt = Math.max(1, ahora - arrastre.ultT);
+      arrastre.vel = ((e.clientX - arrastre.ultX) / escala()) / dt;   // px por ms
+      arrastre.ultX = e.clientX;
+      arrastre.ultT = ahora;
+      pos = elastico(arrastre.pos0 - dx / PASO);
+      dibujar();
+    });
+
+    function soltar(e) {
+      if (!arrastre) return;
+      escenario.classList.remove('arrastrando');
+      const dx = (e.clientX - arrastre.x0) / escala();
+      const base = Math.round(arrastre.pos0);
+      let destino = Math.round(pos);
+      // Un deslizamiento corto o rápido también cambia de carta
+      if (destino === base && (Math.abs(dx) > 40 || Math.abs(arrastre.vel) > .4)) {
+        destino = base + (dx < 0 ? 1 : -1);
+      }
+      arrastre = null;
+      irA(destino);
+    }
+    escenario.addEventListener('pointerup', soltar);
+    escenario.addEventListener('pointercancel', soltar);
+
+    // Flechas del teclado
+    escenario.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); irA(Math.round(pos) + 1); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); irA(Math.round(pos) - 1); }
+    });
+
+    dibujar();
+    actualizarTexto();
+  </script>
+</body>
+</html>

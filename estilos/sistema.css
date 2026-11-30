@@ -108,3 +108,55 @@ body {
 .icono { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 :focus-visible { outline: 3px solid var(--green-200); outline-offset: 3px; }
+
+/* ----------------------------------------------------------
+   Tarjeta-botón de proyecto (Principal, Patio de juegos)
+   ---------------------------------------------------------- */
+.proyecto {
+  display: grid;
+  grid-template-columns: 56px 1fr 44px;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius-16);
+  background: var(--background);
+  color: var(--black);
+  text-decoration: none;
+  transition: translate .12s ease, box-shadow .12s ease, background .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+a.proyecto:hover { background: var(--gray-100); }
+a.proyecto:active { translate: 0 2px; }
+.proyecto .tile {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-16);
+  background: var(--black);
+  color: var(--green-100);
+}
+.proyecto .tile svg { width: 26px; height: 26px; }
+.proyecto .texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.proyecto .ir { pointer-events: none; }
+.proyecto.corta { height: 88px; }
+
+/* Aparición de pequeño a grande: añadir .entrar al contenedor */
+.entrar .proyecto { scale: 0; opacity: 0; animation: crecer 650ms cubic-bezier(.2, .9, .25, 1) forwards; }
+.entrar .proyecto:nth-child(1) { animation-delay: 200ms; }
+.entrar .proyecto:nth-child(2) { animation-delay: 380ms; }
+.entrar .proyecto:nth-child(3) { animation-delay: 560ms; }
+.entrar .proyecto:nth-child(4) { animation-delay: 740ms; }
+@keyframes crecer {
+  0%   { scale: 0;    opacity: 0; }
+  45%  { scale: 1.05; opacity: 1; }
+  70%  { scale: .98; }
+  85%  { scale: 1.01; }
+  100% { scale: 1;    opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrar .proyecto { animation-duration: 1ms; animation-delay: 0ms !important; }
+}
+
+/* Botón de regreso en la esquina superior izquierda */
+.volver { position: absolute; top: 52px; left: 20px; z-index: 5; }
