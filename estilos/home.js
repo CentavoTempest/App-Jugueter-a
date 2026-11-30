@@ -1,6 +1,6 @@
 // Botón home general
 // - Toque normal: va al home del MK actual (atributo data-home del <body>, p. ej. "/mk1/").
-// - Mantener presionado 5 segundos: va a la pantalla de inicio general ("/").
+// - Mantener presionado 5 segundos: va a Principal ("/").
 (function () {
   const DURACION = 5000;
   const destinoMK = document.body.dataset.home || '/';
@@ -69,7 +69,7 @@
   const boton = document.createElement('button');
   boton.type = 'button';
   boton.className = 'home-general';
-  boton.setAttribute('aria-label', 'Home. Toca para ir al home del MK; mantén 5 segundos para ir al inicio');
+  boton.setAttribute('aria-label', 'Home. Toca para ir al home del MK; mantén 5 segundos para ir a Principal');
   boton.innerHTML = `
     <svg class="anillo" viewBox="0 0 64 64" aria-hidden="true">
       <circle class="pista" cx="32" cy="32" r="29" />
@@ -110,14 +110,14 @@
 
     // Si sigue presionado un momento, se explica qué está pasando
     temporizadorAviso = setTimeout(() => {
-      aviso.textContent = 'Mantén 5 s para volver al inicio';
+      aviso.textContent = 'Mantén 5 s para ir a Principal';
       aviso.classList.add('visible');
     }, 400);
 
     temporizador = setTimeout(() => {
       completado = true;
       boton.classList.add('completo');
-      aviso.textContent = 'Volviendo al inicio…';
+      aviso.textContent = 'Yendo a Principal…';
       if (navigator.vibrate) navigator.vibrate(40);
       window.location.href = destinoInicio;
     }, DURACION);

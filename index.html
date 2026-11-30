@@ -3,67 +3,141 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Juguetería · Inicio</title>
+  <title>Principal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilos/sistema.css" />
   <style>
-    :root {
-      --fondo-inicio: #071214;
-      --teal: #1a8a8a;
-      --placeholder: #d9d9d9;
-    }
-    body { background: #030a0b; }
-
+    /* Principal: sección donde viven el Patio de juegos y los MK */
     #lienzo {
-      background: var(--fondo-inicio);
-      overflow-y: auto;
-      scrollbar-width: none;
-      font-family: "Poppins", system-ui, sans-serif;
-    }
-    #lienzo::-webkit-scrollbar { display: none; }
-
-    .encabezado { padding: 36px 28px 12px; color: var(--teal); }
-    .encabezado h1 { margin: 0; font: 700 24px/1.25 "Poppins", system-ui, sans-serif; }
-    .encabezado p  { margin: 4px 0 0; font: 600 14px/1.3 "Poppins", system-ui, sans-serif; }
-
-    .tarjetas {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      padding: 0 28px 40px;
+      background: var(--black);
     }
 
-    .tarjeta {
+    /* Barra superior negra */
+    .barra {
       display: flex;
-      align-items: flex-start;
-      height: 152px;
-      padding: 18px 18px;
-      border-radius: 10px;
-      background: #fff;
-      color: var(--teal);
-      font: 700 24px/1.15 "Poppins", system-ui, sans-serif;
+      align-items: center;
+      justify-content: space-between;
+      padding: 52px 20px 20px;
+    }
+    .barra .menu {
+      background: transparent;
+      color: var(--white);
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35);
+    }
+    .marca {
+      padding: 2px 10px;
+      border-radius: var(--radius-8);
+      background: var(--green-100);
+      color: var(--black);
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--black);
+    }
+
+    /* Panel verde de bienvenida */
+    .hero {
+      padding: 24px 20px 56px;
+      border-radius: var(--radius-32) var(--radius-32) 0 0;
+      background: var(--green-100);
+    }
+    .hero h1 { margin: 0 0 8px; }
+    .hero p { margin: 0; color: var(--black-100); }
+
+    /* Hoja blanca con los proyectos (se desplaza si hay muchos) */
+    .hoja {
+      flex: 1;
+      min-height: 0;
+      margin-top: -32px;
+      padding: 24px 20px 120px;
+      border-radius: var(--radius-32) var(--radius-32) 0 0;
+      background: var(--white);
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .hoja::-webkit-scrollbar { display: none; }
+    .hoja-titulo {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 0 0 16px;
+    }
+    .hoja-titulo h2 { margin: 0; }
+    .hoja-titulo span { color: var(--gray-400); }
+
+    .proyectos { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Tarjeta-botón de cada proyecto */
+    .proyecto {
+      display: grid;
+      grid-template-columns: 64px 1fr 44px;
+      align-items: center;
+      gap: 16px;
+      height: 112px;
+      padding: 16px;
+      border-radius: var(--radius-16);
+      background: var(--background);
+      color: var(--black);
       text-decoration: none;
-      box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .14), 0 6px 18px rgba(0, 0, 0, .35);
+      cursor: pointer;
       scale: 0;
       opacity: 0;
-      transition: filter .15s ease, translate .12s ease;
+      transition: translate .12s ease, box-shadow .12s ease, background .12s ease;
       -webkit-tap-highlight-color: transparent;
     }
-    a.tarjeta:hover { filter: brightness(.97); }
-    a.tarjeta:active { translate: 0 2px; }
-    .tarjeta.corta { height: 75px; }
-    .tarjeta.vacia { background: var(--placeholder); }
+    a.proyecto:hover { background: var(--gray-100); }
+    a.proyecto:active { translate: 0 2px; }
+
+    .proyecto .tile {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-16);
+      background: var(--black);
+      color: var(--green-100);
+    }
+    .proyecto .tile svg { width: 30px; height: 30px; }
+    .proyecto .texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .proyecto .texto small { color: var(--gray-400); }
+    .proyecto .ir { pointer-events: none; }
+
+    /* MK en curso: destacado en verde primario */
+    .proyecto.destacado { background: var(--green-100); box-shadow: var(--shadow-02-soft); }
+    a.proyecto.destacado:hover { background: #B8DA1E; }
+    a.proyecto.destacado:active { translate: 0 4px; box-shadow: 0 2px 0 0 rgba(0, 0, 0, .16); }
+    .proyecto.destacado .texto small { color: var(--black-100); }
+
+    /* Espacios para próximos MK */
+    .proyecto.vacio {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: transparent;
+      border: 2px dashed var(--gray-200);
+      color: var(--gray-300);
+      cursor: default;
+    }
+    .proyecto.vacio svg { width: 20px; height: 20px; }
 
     /* Aparición: de pequeño a grande, una tras otra */
-    .entrar .tarjeta { animation: crecer 650ms cubic-bezier(.2, .9, .25, 1) forwards; }
-    .entrar .tarjeta:nth-child(1) { animation-delay: 150ms; }
-    .entrar .tarjeta:nth-child(2) { animation-delay: 290ms; }
-    .entrar .tarjeta:nth-child(3) { animation-delay: 430ms; }
-    .entrar .tarjeta:nth-child(4) { animation-delay: 570ms; }
-    .entrar .tarjeta:nth-child(5) { animation-delay: 710ms; }
-    .entrar .tarjeta:nth-child(6) { animation-delay: 850ms; }
+    .entrar .proyecto { animation: crecer 650ms cubic-bezier(.2, .9, .25, 1) forwards; }
+    .entrar .proyecto:nth-child(1) { animation-delay: 200ms; }
+    .entrar .proyecto:nth-child(2) { animation-delay: 360ms; }
+    .entrar .proyecto:nth-child(3) { animation-delay: 520ms; }
+    .entrar .proyecto:nth-child(4) { animation-delay: 680ms; }
+    .entrar .proyecto:nth-child(5) { animation-delay: 840ms; }
+    .entrar .proyecto:nth-child(6) { animation-delay: 1000ms; }
     @keyframes crecer {
       0%   { scale: 0;    opacity: 0; }
       45%  { scale: 1.05; opacity: 1; }
@@ -72,27 +146,70 @@
       100% { scale: 1;    opacity: 1; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .entrar .tarjeta { animation-duration: 1ms; animation-delay: 0ms !important; }
+      .entrar .proyecto { animation-duration: 1ms; animation-delay: 0ms !important; }
     }
   </style>
 </head>
 <body>
   <div id="marco">
     <main id="lienzo">
-      <header class="encabezado">
-        <h1>Bienvenido Enrique</h1>
-        <p>¿Qué ideas tenemos para hoy?</p>
+      <header class="barra">
+        <button class="nav-control menu" type="button" aria-label="Menú">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" /></svg>
+        </button>
+        <span class="marca subtitle-20-semi">Principal</span>
+        <span class="avatar body-16-semi" aria-label="Perfil de Enrique">E</span>
       </header>
 
-      <nav class="tarjetas" aria-label="Proyectos">
-        <a class="tarjeta corta" href="/patio/">Patio de juegos</a>
-        <a class="tarjeta" href="/mk1/">MK 1</a>
-        <!-- Espacios para próximos MK -->
-        <div class="tarjeta vacia" aria-hidden="true"></div>
-        <div class="tarjeta vacia" aria-hidden="true"></div>
-        <div class="tarjeta vacia" aria-hidden="true"></div>
-        <div class="tarjeta vacia" aria-hidden="true"></div>
-      </nav>
+      <section class="hero">
+        <h1 class="heading">Bienvenido Enrique</h1>
+        <p class="body-16">¿Qué ideas tenemos para hoy?</p>
+      </section>
+
+      <section class="hoja">
+        <div class="hoja-titulo">
+          <h2 class="subtitle-20-semi">Proyectos</h2>
+          <span class="body-16">2</span>
+        </div>
+
+        <nav class="proyectos" aria-label="Proyectos">
+          <a class="proyecto" href="/patio/">
+            <span class="tile">
+              <!-- Matraz: prototipos -->
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.4-2.6L14 9.5V3" /><path d="M7.5 15h9" /></svg>
+            </span>
+            <span class="texto">
+              <span class="subtitle-20-semi">Patio de juegos</span>
+              <small class="body-12">Prototipos aislados</small>
+            </span>
+            <span class="nav-control ir" aria-hidden="true">
+              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
+            </span>
+          </a>
+
+          <a class="proyecto destacado" href="/mk1/">
+            <span class="tile">
+              <!-- Capas: MK -->
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z" /><path d="m3 13 9 5 9-5" /></svg>
+            </span>
+            <span class="texto">
+              <span class="subtitle-20-semi">MK 1</span>
+              <small class="body-12">Mantenimiento, Operarios e Ingeniería</small>
+            </span>
+            <span class="nav-control ir" aria-hidden="true">
+              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
+            </span>
+          </a>
+
+          <div class="proyecto vacio" aria-hidden="true">
+            <svg class="icono" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+            <span class="body-16">Próximo MK</span>
+          </div>
+          <div class="proyecto vacio" aria-hidden="true"></div>
+          <div class="proyecto vacio" aria-hidden="true"></div>
+          <div class="proyecto vacio" aria-hidden="true"></div>
+        </nav>
+      </section>
     </main>
   </div>
 
