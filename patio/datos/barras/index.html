@@ -41,7 +41,7 @@
   <script src="../../../estilos/home.js"></script>
   <script src="../../../estilos/graficos.js"></script>
   <script>
-    const { el, mostrar, ocultar, alternarTabla, animar, curvas, numero } = Graficos;
+    const { el, mostrar, ocultar, alternarTabla, animar, curvas, numero, ancho, alCambiarAncho } = Graficos;
 
     // Una sola serie: sin leyenda, la descripción la nombra
     const COLOR = '#88A024';
@@ -49,52 +49,71 @@
       ['Bombas', 34], ['Motores', 27], ['Compresores', 19], ['Válvulas', 12], ['Sensores', 8],
     ];
 
-    const W = 362, H = 300, ETIQ = 92, DER = 36, GROSOR = 24;
+    // El ancho se toma del contenedor: el SVG se dibuja a tamaño real
+    const caja = document.querySelector('.grafico');
+    const H = 300, ETIQ = 92, DER = 36, GROSOR = 24;
     const max = Math.ceil(Math.max(...DATOS.map(d => d[1])) / 10) * 10;
-    const sx = v => v / max * (W - ETIQ - DER);
     const banda = H / DATOS.length;
+    let W = 362;
+    const sx = v => v / max * (W - ETIQ - DER);
 
     const svg = document.getElementById('svg');
-    const rejilla = el('g', { class: 'rejilla' }, svg);
-    for (let v = 0; v <= max; v += 10) el('line', { x1: ETIQ + sx(v), x2: ETIQ + sx(v), y1: 0, y2: H }, rejilla);
+    let barras = [];
+    let generacion = 0;
 
     // Barra con extremo de datos redondeado (4 px) y base recta en el eje
-    function forma(y, ancho) {
-      const r = Math.min(4, ancho / 2);
-      return `M${ETIQ},${y} H${ETIQ + ancho - r} Q${ETIQ + ancho},${y} ${ETIQ + ancho},${y + r} V${y + GROSOR - r} Q${ETIQ + ancho},${y + GROSOR} ${ETIQ + ancho - r},${y + GROSOR} H${ETIQ} Z`;
+    function forma(y, largo) {
+      const r = Math.min(4, largo / 2);
+      return `M${ETIQ},${y} H${ETIQ + largo - r} Q${ETIQ + largo},${y} ${ETIQ + largo},${y + r} V${y + GROSOR - r} Q${ETIQ + largo},${y + GROSOR} ${ETIQ + largo - r},${y + GROSOR} H${ETIQ} Z`;
     }
 
-    const barras = DATOS.map(([nombre, valor], i) => {
-      const y = i * banda + (banda - GROSOR) / 2;
-      const ancho = sx(valor);
-      const g = el('g', { class: 'barra', tabindex: 0 }, svg);
-      const barra = el('path', { d: forma(y, 0), fill: COLOR }, g);
-      el('rect', { x: 0, y: i * banda, width: W, height: banda, fill: 'transparent' }, g);   // zona de toque de toda la banda
-      el('text', { x: ETIQ - 10, y: y + GROSOR / 2 + 4, 'text-anchor': 'end', class: 'etiqueta' }, g).textContent = nombre;
-      const valorTxt = el('text', { x: ETIQ + 6, y: y + GROSOR / 2 + 4, class: 'etiqueta-fuerte', opacity: 0 }, g);
+    function dibujar(animado) {
+      const mia = ++generacion;
+      const vigente = () => mia === generacion;
+      W = ancho(caja) || W;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.replaceChildren();
+      ocultar();
 
-      // Crece de izquierda a derecha; el valor viaja en la punta y cuenta hasta el total
-      animar({
-        duracion: 800, retraso: 150 + i * 120, curva: curvas.salida,
-        paso: (v) => {
-          barra.setAttribute('d', forma(y, ancho * v));
-          valorTxt.setAttribute('x', ETIQ + ancho * v + 6);
-          valorTxt.setAttribute('opacity', Math.min(1, v * 4));
-          valorTxt.textContent = numero(Math.round(valor * v));
-        },
+      const rejilla = el('g', { class: 'rejilla' }, svg);
+      for (let v = 0; v <= max; v += 10) el('line', { x1: ETIQ + sx(v), x2: ETIQ + sx(v), y1: 0, y2: H }, rejilla);
+
+      barras = DATOS.map(([nombre, valor], i) => {
+        const y = i * banda + (banda - GROSOR) / 2;
+        const largo = sx(valor);
+        const g = el('g', { class: 'barra', tabindex: 0 }, svg);
+        const barra = el('path', { d: forma(y, animado ? 0 : largo), fill: COLOR }, g);
+        el('rect', { x: 0, y: i * banda, width: W, height: banda, fill: 'transparent' }, g);   // zona de toque de toda la banda
+        el('text', { x: ETIQ - 10, y: y + GROSOR / 2 + 4, 'text-anchor': 'end', class: 'etiqueta' }, g).textContent = nombre;
+        const valorTxt = el('text', { x: ETIQ + largo + 6, y: y + GROSOR / 2 + 4, class: 'etiqueta-fuerte' }, g);
+        valorTxt.textContent = numero(valor);
+
+        // Crece de izquierda a derecha; el valor viaja en la punta y cuenta hasta el total
+        if (animado) {
+          valorTxt.setAttribute('opacity', 0);
+          animar({
+            duracion: 800, retraso: 150 + i * 120, curva: curvas.salida, vigente,
+            paso: (v) => {
+              barra.setAttribute('d', forma(y, largo * v));
+              valorTxt.setAttribute('x', ETIQ + largo * v + 6);
+              valorTxt.setAttribute('opacity', Math.min(1, v * 4));
+              valorTxt.textContent = numero(Math.round(valor * v));
+            },
+          });
+        }
+
+        const texto = `<b>${nombre}</b><br>${numero(valor)} fallas`;
+        const activar = (e) => { svg.classList.add('atenuado'); barras.forEach(b => b.classList.remove('activa')); g.classList.add('activa'); mostrar(texto, e); };
+        g.addEventListener('pointerenter', activar);
+        g.addEventListener('pointermove', (e) => mostrar(texto, e));
+        g.addEventListener('pointerdown', activar);
+        g.addEventListener('focus', () => { const r = g.getBoundingClientRect(); activar({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); });
+        g.addEventListener('blur', limpiar);
+        return g;
       });
-
-      const texto = `<b>${nombre}</b><br>${numero(valor)} fallas`;
-      const activar = (e) => { svg.classList.add('atenuado'); barras.forEach(b => b.classList.remove('activa')); g.classList.add('activa'); mostrar(texto, e); };
-      g.addEventListener('pointerenter', activar);
-      g.addEventListener('pointermove', (e) => mostrar(texto, e));
-      g.addEventListener('pointerdown', activar);
-      g.addEventListener('focus', () => { const r = g.getBoundingClientRect(); activar({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); });
-      return g;
-    });
-    const limpiar = () => { svg.classList.remove('atenuado'); barras.forEach(b => b.classList.remove('activa')); ocultar(); };
+    }
+    function limpiar() { svg.classList.remove('atenuado'); barras.forEach(b => b.classList.remove('activa')); ocultar(); }
     svg.addEventListener('pointerleave', limpiar);
-    barras.forEach(b => b.addEventListener('blur', limpiar));
 
     // Vista de tabla
     document.getElementById('tabla').innerHTML =
@@ -102,6 +121,9 @@
       DATOS.map(d => `<tr><td>${d[0]}</td><td class="num">${d[1]}</td></tr>`).join('') +
       `</tbody></table>`;
     alternarTabla(document.getElementById('alternar'), document.getElementById('pagina'));
+
+    dibujar(true);
+    alCambiarAncho(caja, () => dibujar(false));   // al cambiar el ancho se redibuja sin repetir la animación
   </script>
 </body>
 </html>

@@ -28,12 +28,14 @@ window.Graficos = (function () {
   function mostrar(html, e) {
     tip.innerHTML = html;
     tip.classList.add('visible');
+    // Coordenadas dentro del lienzo, que puede estar desplazado (scroll)
     const r = lienzo.getBoundingClientRect();
-    const esc = r.width / 402;
-    let x = (e.clientX - r.left) / esc + 14;
-    let y = (e.clientY - r.top) / esc - tip.offsetHeight - 14;
-    if (x + tip.offsetWidth > 392) x = (e.clientX - r.left) / esc - tip.offsetWidth - 14;
-    if (y < 10) y = (e.clientY - r.top) / esc + 18;
+    const px = e.clientX - r.left;
+    const py = e.clientY - r.top + lienzo.scrollTop;
+    let x = px + 14;
+    let y = py - tip.offsetHeight - 14;
+    if (x + tip.offsetWidth > lienzo.clientWidth - 10) x = px - tip.offsetWidth - 14;
+    if (y < lienzo.scrollTop + 10) y = py + 18;
     tip.style.left = Math.max(10, x) + 'px';
     tip.style.top = y + 'px';
   }
@@ -71,34 +73,49 @@ window.Graficos = (function () {
     });
   }
 
-  // ---- Filtros tipo chip ----
-  // opciones: [{ valor, texto, color? }]; multiple: varios a la vez (siempre queda al menos uno)
-  function filtros(contenedor, { etiqueta, opciones, multiple = false, seleccion, alCambiar }) {
-    let elegidos = new Set(multiple ? seleccion : [seleccion]);
+  // ---- Filtros tipo chip, con selección múltiple ----
+  // opciones: [{ valor, texto, color? }]
+  // todos: texto del chip que muestra todo (p. ej. "Global"). Reglas:
+  //  - Con todo visible, tocar una categoría deja solo esa.
+  //  - Después, cada toque suma o quita categorías (p. ej. Motores + Compresores).
+  //  - Si se quitan todas, o se toca "todos", vuelve a mostrarse todo.
+  // alCambiar recibe un Set con las categorías elegidas.
+  function filtros(contenedor, { etiqueta, opciones, todos = 'Todos', alCambiar }) {
+    const todas = opciones.map(o => o.valor);
+    let elegidos = new Set(todas);
+    const esTodo = () => elegidos.size === todas.length;
+
     contenedor.classList.add('filtros');
-    contenedor.innerHTML = `<span class="filtros-etiqueta body-12-semi">${etiqueta}</span><div class="chips" role="group" aria-label="${etiqueta}"></div>`;
+    contenedor.innerHTML = `<span class="filtros-etiqueta body-12-semi">${etiqueta} <span class="filtros-ayuda">· puedes elegir varios</span></span><div class="chips" role="group" aria-label="${etiqueta}"></div>`;
     const caja = contenedor.querySelector('.chips');
-    const botones = opciones.map((o) => {
+
+    function crear(texto, color, alTocar) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'chip body-12-semi';
-      b.innerHTML = (o.color ? `<i style="background:${o.color}"></i>` : '') + o.texto;
-      b.addEventListener('click', () => {
-        if (multiple) {
-          if (elegidos.has(o.valor)) { if (elegidos.size > 1) elegidos.delete(o.valor); }
-          else elegidos.add(o.valor);
-        } else {
-          elegidos = new Set([o.valor]);
-        }
-        pintar();
-        alCambiar(multiple ? new Set(elegidos) : o.valor);
-      });
+      b.innerHTML = (color ? `<i style="background:${color}"></i>` : '') + texto;
+      b.addEventListener('click', () => { alTocar(); pintar(); alCambiar(new Set(elegidos)); });
       caja.appendChild(b);
-      return { b, o };
-    });
+      return b;
+    }
+
+    const botonTodos = crear(todos, null, () => { elegidos = new Set(todas); });
+    const botones = opciones.map((o) => ({
+      o,
+      b: crear(o.texto, o.color, () => {
+        if (esTodo()) elegidos = new Set([o.valor]);
+        else if (elegidos.has(o.valor)) elegidos.delete(o.valor);
+        else elegidos.add(o.valor);
+        if (elegidos.size === 0) elegidos = new Set(todas);
+      }),
+    }));
+
     function pintar() {
+      const todo = esTodo();
+      botonTodos.classList.toggle('activo', todo);
+      botonTodos.setAttribute('aria-pressed', String(todo));
       botones.forEach(({ b, o }) => {
-        const activo = elegidos.has(o.valor);
+        const activo = !todo && elegidos.has(o.valor);
         b.classList.toggle('activo', activo);
         b.setAttribute('aria-pressed', String(activo));
       });
@@ -106,7 +123,23 @@ window.Graficos = (function () {
     pintar();
   }
 
+  // Ancho disponible de un contenedor (para dibujar el SVG a su tamaño real)
+  function ancho(nodo) { return Math.round(nodo.getBoundingClientRect().width); }
+
+  // Llama a fn cuando cambia el ancho del contenedor (girar el teléfono, redimensionar la ventana)
+  function alCambiarAncho(nodo, fn) {
+    let ultimo = ancho(nodo);
+    let espera = null;
+    new ResizeObserver(() => {
+      const a = ancho(nodo);
+      if (!a || a === ultimo) return;
+      ultimo = a;
+      clearTimeout(espera);
+      espera = setTimeout(fn, 150);
+    }).observe(nodo);
+  }
+
   const numero = (v) => v.toLocaleString('es-CR');
 
-  return { el, puntoSvg, mostrar, ocultar, alternarTabla, animar, curvas, filtros, numero, reducido };
+  return { el, puntoSvg, mostrar, ocultar, alternarTabla, animar, curvas, filtros, numero, reducido, ancho, alCambiarAncho };
 })();

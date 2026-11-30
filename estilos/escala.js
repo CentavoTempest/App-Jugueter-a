@@ -1,10 +1,3 @@
-// Escala el lienzo de 402 x 874 para que quepa completo en la ventana
-(function () {
-  function ajustarEscala() {
-    const reserva = document.body.dataset.reserva ? Number(document.body.dataset.reserva) : 0;
-    const escala = Math.min(1, window.innerWidth / 402, (window.innerHeight - reserva) / 874);
-    document.documentElement.style.setProperty('--escala', escala);
-  }
-  window.addEventListener('resize', ajustarEscala);
-  ajustarEscala();
-})();
+// El diseño ahora es responsive (ver estilos/sistema.css): ya no se escala el lienzo.
+// Se mantiene --escala = 1 por compatibilidad con el código que la consulta.
+document.documentElement.style.setProperty('--escala', 1);

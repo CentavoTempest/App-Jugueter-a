@@ -67,24 +67,46 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   font-family: var(--font);
   color: var(--black);
   overflow: hidden;
 }
+
+/* ----------------------------------------------------------
+   Diseño responsive
+   - Teléfono (< 600 px): la app ocupa toda la pantalla.
+   - Tablet / escritorio: columna centrada con marco de teléfono.
+   #marco no se desplaza; #lienzo es el que hace scroll.
+   El transform de #marco hace que los elementos `position: fixed`
+   (botón home y su barrera) queden fijos respecto al marco.
+   ---------------------------------------------------------- */
 #marco {
-  width: calc(402px * var(--escala, 1));
-  height: calc(874px * var(--escala, 1));
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  transform: translateZ(0);
 }
 #lienzo {
   position: relative;
-  width: 402px;
-  height: 874px;
-  transform: scale(var(--escala, 1));
-  transform-origin: top left;
-  border-radius: 40px;
-  overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .18);
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  container-type: inline-size;   /* los hijos pueden medir el ancho con cqw */
+}
+#lienzo::-webkit-scrollbar { display: none; }
+
+@media (min-width: 600px) {
+  #marco {
+    width: 440px;
+    height: min(920px, calc(100dvh - 48px));
+    border-radius: 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .18);
+  }
 }
 
 /* navigationControls: botón circular de navegación */
@@ -158,33 +180,29 @@ a.proyecto:active { translate: 0 2px; }
   .entrar .proyecto { animation-duration: 1ms; animation-delay: 0ms !important; }
 }
 
-/* Botón de regreso en la esquina superior izquierda */
-.volver { position: absolute; top: 52px; left: 20px; z-index: 5; }
 
-/* Cabecera de página: botón de regreso y título (H1) alineados en una fila */
+/* Cabecera de página: botón de regreso y título (H1) en una fila.
+   Si el título ocupa dos líneas, el botón queda alineado con la primera. */
 .cabecera {
-  position: absolute;
-  top: 52px;
-  left: 20px;
-  right: 20px;
-  z-index: 5;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
 }
 .cabecera .volver { position: static; flex: none; }
-.cabecera h1 { margin: 0; min-width: 0; }
+.cabecera h1 { margin: 0; min-width: 0; padding-top: 2px; }
 
-/* Contenido que empieza justo debajo de la cabecera */
-.contenido { position: absolute; top: 120px; left: 20px; right: 20px; }
+/* Páginas internas: el contenido sigue a la cabecera en el flujo normal */
+.pagina-flujo { padding: 52px 20px 32px; }
+.contenido { margin-top: 24px; }
 
-/* H1 de página con el estilo heading (32/40). Si el título ocupa dos líneas,
-   el botón de regreso queda alineado con la primera. */
-.cabecera { align-items: flex-start; }
-.cabecera h1 { padding-top: 2px; }
+/* Botón de regreso suelto (sin cabecera) */
+.volver { position: relative; }
 
-/* Páginas cuyo contenido sigue a la cabecera en el flujo normal
-   (así un título de dos líneas empuja el contenido hacia abajo) */
-.pagina-flujo { padding: 52px 20px 0; }
-.pagina-flujo .cabecera { position: static; }
-.pagina-flujo .contenido { position: static; margin-top: 24px; }
+/* Pantallas angostas (≤ 360 px): tarjetas de proyecto más compactas */
+@container (max-width: 360px) {
+  .proyecto { grid-template-columns: 48px 1fr 36px; gap: 12px; padding: 12px; }
+  .proyecto .tile { width: 48px; height: 48px; }
+  .proyecto .tile svg { width: 22px; height: 22px; }
+  .proyecto .ir { width: 36px; height: 36px; }
+}
+.proyecto .texto > span { overflow-wrap: anywhere; }

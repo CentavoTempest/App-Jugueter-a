@@ -43,7 +43,7 @@
   <script src="../../../estilos/home.js"></script>
   <script src="../../../estilos/graficos.js"></script>
   <script>
-    const { el, mostrar, ocultar, alternarTabla, animar, curvas, filtros, numero } = Graficos;
+    const { el, mostrar, ocultar, alternarTabla, animar, curvas, filtros, numero, ancho, alCambiarAncho } = Graficos;
 
     // Dimensiones (columnas) y sus categorías, en orden fijo
     const COLUMNAS = ['Turno', 'Área', 'Estado'];
@@ -69,8 +69,10 @@
       ['Noche', 'Ingeniería', 'Resuelta', 2],
     ];
 
-    const W = 362, H = 430, ARRIBA = 28, NODO = 10, SEP = 14;
-    const XS = [0, (W - NODO) / 2, W - NODO];
+    // El ancho se toma del contenedor: el SVG se dibuja a tamaño real (texto siempre a 12 px)
+    const caja = document.querySelector('.grafico');
+    const H = 430, ARRIBA = 28, NODO = 10, SEP = 14;
+    let W = 362, XS = [];
     const ESCALON = 70;      // ms entre una cinta y la siguiente
     const DURACION = 520;    // ms que tarda cada cinta en cruzar
 
@@ -87,6 +89,9 @@
     function dibujar() {
       const mia = ++generacion;
       const vigente = () => mia === generacion;
+      W = ancho(caja) || W;
+      XS = [0, (W - NODO) / 2, W - NODO];
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       [defs, capaCintas, capaNodos, capaTexto].forEach(c => c.replaceChildren());
       ocultar();
       svg.classList.remove('atenuado');
@@ -194,17 +199,17 @@
       leyenda.appendChild(li);
     });
 
-    // Filtro por turno (puede elegirse más de uno; siempre queda al menos uno)
+    // Filtro por turno: varios a la vez (p. ej. Mañana + Noche)
     filtros(document.getElementById('filtro'), {
       etiqueta: 'Filtrar por turno',
+      todos: 'Todos',
       opciones: CATEGORIAS[0].map(t => ({ valor: t, texto: t, color: COLOR[t] })),
-      multiple: true,
-      seleccion: CATEGORIAS[0],
       alCambiar: (sel) => { turnos = sel; dibujar(); },
     });
 
     alternarTabla(document.getElementById('alternar'), document.getElementById('pagina'));
     dibujar();
+    alCambiarAncho(caja, dibujar);   // al girar el teléfono o cambiar la ventana se vuelve a dibujar
   </script>
 </body>
 </html>

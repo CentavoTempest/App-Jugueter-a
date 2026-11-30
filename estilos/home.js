@@ -10,12 +10,29 @@
   const raiz = new URL('../', document.currentScript.src).href;
   const destinoMK = new URL(document.body.dataset.home || './', window.location.href).href;
   const destinoInicio = raiz;
-  const contenedor = document.getElementById('lienzo') || document.body;
+  // El botón vive en #marco (no se desplaza con el contenido de #lienzo)
+  const contenedor = document.getElementById('marco') || document.body;
+  const lienzo = document.getElementById('lienzo');
+  const ZONA = 116;   // alto de la barrera inferior: unos píxeles por encima del botón
 
   const estilos = document.createElement('style');
   estilos.textContent = `
+    /* Barrera inferior: el contenido termina aquí y nunca queda detrás del botón */
+    #lienzo.con-home { padding-bottom: ${ZONA + 16}px; }
+    .home-zona {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      height: ${ZONA}px;
+      background: var(--fondo-zona, #fff);
+      border-top: 1px solid var(--gray-100, #EBEBEB);
+      box-shadow: 0 -4px 8px 0 rgba(170, 175, 182, .25);   /* shadow 01 hacia arriba */
+    }
+
     .home-general {
-      position: absolute;
+      position: fixed;
       left: 50%;
       bottom: 28px;
       z-index: 50;
@@ -52,9 +69,9 @@
     .home-general.completo { background: #ADD010; color: #000; }
 
     .home-aviso {
-      position: absolute;
+      position: fixed;
       left: 50%;
-      bottom: 104px;
+      bottom: ${ZONA + 12}px;
       z-index: 50;
       transform: translate(-50%, 8px);
       padding: 8px 12px;
@@ -88,6 +105,18 @@
   aviso.className = 'home-aviso';
   aviso.setAttribute('aria-hidden', 'true');
 
+  // La barrera toma el color de fondo de la página (o --fondo-inferior si la página lo define)
+  const zona = document.createElement('div');
+  zona.className = 'home-zona';
+  zona.setAttribute('aria-hidden', 'true');
+  if (lienzo) {
+    const estilo = getComputedStyle(lienzo);
+    const fondo = estilo.getPropertyValue('--fondo-inferior').trim() || estilo.backgroundColor;
+    zona.style.setProperty('--fondo-zona', fondo);
+    lienzo.classList.add('con-home');
+  }
+
+  contenedor.appendChild(zona);
   contenedor.appendChild(aviso);
   contenedor.appendChild(boton);
 

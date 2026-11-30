@@ -22,7 +22,7 @@
 }
 .alternar:active { translate: 0 1px; }
 
-.grafico svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; }
+.grafico svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }   /* deja desplazar la página en vertical */
 .grafico .eje text, .grafico .etiqueta { fill: var(--gray-500); font: 400 12px/16px var(--font); }
 .grafico .eje line, .grafico .rejilla line { stroke: var(--gray-100); stroke-width: 1; shape-rendering: crispEdges; }
 .grafico .titulo-eje { fill: var(--gray-400); font: 400 12px/16px var(--font); }
@@ -79,3 +79,4 @@
 .chip i { width: 8px; height: 8px; border-radius: 50%; }
 .chip.activo { background: var(--black); color: var(--white); }
 .chip:active { translate: 0 1px; }
+.filtros-ayuda { font-weight: 400; color: var(--gray-300); }

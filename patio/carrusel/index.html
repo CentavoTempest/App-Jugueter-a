@@ -9,15 +9,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../estilos/sistema.css" />
   <style>
-    #lienzo { background: var(--background); }
+    #lienzo {
+      background: var(--background);
+      /* Tamaño de la carta según el ancho de la pantalla (máx. 309 × 424, proporción de la referencia) */
+      --carta-w: min(309px, calc(100cqw - 93px));
+      --carta-h: calc(var(--carta-w) * 424 / 309);
+    }
 
-    /* Escenario del carrusel: recibe el gesto de arrastre */
+    /* Escenario del carrusel: recibe el gesto de arrastre; ocupa todo el ancho */
     .escenario {
-      position: absolute;
-      top: 120px;
-      left: 0;
-      width: 402px;
-      height: 424px;
+      position: relative;
+      margin: 24px -20px 0;
+      height: var(--carta-h);
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
@@ -31,8 +34,8 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 309px;
-      height: 424px;
+      width: var(--carta-w);
+      height: var(--carta-h);
       padding: 32px 20px;
       border-radius: var(--radius-16);
       box-shadow: var(--shadow-03-big);
@@ -60,10 +63,7 @@
 
     /* Indicador de posición */
     .puntos {
-      position: absolute;
-      top: 568px;
-      left: 0;
-      right: 0;
+      margin-top: 24px;
       display: flex;
       justify-content: center;
       gap: 8px;
@@ -77,14 +77,14 @@
     }
     .puntos span.activo { width: 24px; background: var(--black); }
 
-    .sobre { position: absolute; top: 604px; left: 46px; right: 46px; }
+    .sobre { margin: 24px 26px 0; }
     .sobre h3 { margin: 0 0 12px; }
     .sobre p { margin: 0; color: var(--gray-500); }
   </style>
 </head>
 <body data-home="../">
   <div id="marco">
-    <main id="lienzo">
+    <main id="lienzo" class="pagina-flujo">
       <header class="cabecera">
         <a class="nav-control volver" href="../" aria-label="Volver al Patio de juegos">
           <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
@@ -142,6 +142,8 @@
 
     // Coloca cada carta según su distancia (circular) a la posición actual
     function dibujar() {
+      // Las distancias se diseñaron para una carta de 309 px; se ajustan al tamaño real
+      const f = (cartas[0].offsetWidth || 309) / 309;
       cartas.forEach((carta, i) => {
         // Distancia más corta dando la vuelta: después de la última viene la primera
         let rel = modulo(i - pos, N);
@@ -152,7 +154,7 @@
         const extra = Math.max(0, dist - 1);
 
         // Al pasar de centro a lado la carta se abre hacia afuera y luego se esconde detrás
-        const x = lado * (ASOMO * t + SALIDA * Math.sin(Math.PI * t) + 40 * extra);
+        const x = lado * f * (ASOMO * t + SALIDA * Math.sin(Math.PI * t) + 40 * extra);
         const escala = 1 - (1 - ESCALA_LADO) * t - .1 * extra;
 
         carta.style.transform = `translate(-50%, -50%) translateX(${x}px) scale(${escala})`;
@@ -267,6 +269,7 @@
     });
 
     dibujar();
+    window.addEventListener('resize', dibujar);   // recoloca las cartas si cambia el ancho
   </script>
 </body>
 </html>

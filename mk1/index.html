@@ -13,6 +13,7 @@
       display: flex;
       flex-direction: column;
       background: var(--black);
+      --fondo-inferior: var(--white);   /* la barrera del botón home sigue la hoja blanca */
     }
 
     /* Barra superior negra */
@@ -61,6 +62,9 @@
       border-radius: var(--radius-32) var(--radius-32) 0 0;
       background: var(--white);
     }
+    /* La hoja blanca llega hasta abajo; su relleno inferior deja libre la barrera del botón home */
+    main#lienzo.con-home { padding-bottom: 0; }
+    .con-home .hoja { padding-bottom: 148px; }
     .hoja-titulo {
       display: flex;
       align-items: baseline;
@@ -130,7 +134,14 @@
       .entrar .apartado { animation-duration: 1ms; animation-delay: 0ms !important; }
     }
 
-    .ayuda { margin: 0; color: var(--gray-500); }
+    /* Pantallas angostas (≤ 360 px): tarjetas más compactas para que el título no choque con la flecha */
+    @container (max-width: 360px) {
+      .apartado { grid-template-columns: 48px 1fr 36px; gap: 12px; padding: 12px; }
+      .apartado .tile { width: 48px; height: 48px; }
+      .apartado .tile svg { width: 24px; height: 24px; }
+      .apartado .ir { width: 36px; height: 36px; }
+    }
+    .apartado .texto > span { overflow-wrap: anywhere; }
   </style>
 </head>
 <body data-reserva="40" data-home="./">
@@ -202,7 +213,6 @@
       </section>
     </main>
   </div>
-  <p class="ayuda body-12">Toca el panel verde para repetir la animación</p>
 
   <script src="../estilos/escala.js"></script>
   <script src="../estilos/home.js"></script>
