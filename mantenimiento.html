@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mantenimiento</title>
+  <style>
+    :root {
+      --page: #030a0b;
+      --canvas: #ffffff;
+      --teal: #1a8a8a;
+      --escala: 1;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--page);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Mismo lienzo de 402 x 874 que la pantalla principal, escalado para caber en la ventana */
+    #marco {
+      width: calc(402px * var(--escala));
+      height: calc(874px * var(--escala));
+    }
+    #lienzo {
+      position: relative;
+      width: 402px;
+      height: 874px;
+      transform: scale(var(--escala));
+      transform-origin: top left;
+      background: var(--canvas);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, .5);
+      animation: entrar 350ms ease-out;
+    }
+    @keyframes entrar {
+      from { opacity: 0; transform: scale(calc(var(--escala) * .96)); }
+      to   { opacity: 1; transform: scale(var(--escala)); }
+    }
+
+    /* Botón para volver a la pantalla principal */
+    .volver {
+      position: absolute;
+      top: 40px;
+      left: 20px;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--teal);
+    }
+    .volver:hover { background: rgba(26, 138, 138, .08); }
+    .volver:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+    .volver svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+</head>
+<body>
+  <div id="marco">
+    <main id="lienzo" aria-label="Mantenimiento">
+      <a class="volver" href="index.html" aria-label="Volver">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+      </a>
+      <!-- Página en blanco de momento -->
+    </main>
+  </div>
+
+  <script>
+    function ajustarEscala() {
+      const escala = Math.min(1, window.innerWidth / 402, window.innerHeight / 874);
+      document.documentElement.style.setProperty('--escala', escala);
+    }
+    window.addEventListener('resize', ajustarEscala);
+    ajustarEscala();
+  </script>
+</body>
+</html>
