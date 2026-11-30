@@ -1,8 +1,8 @@
 // Botón home general
 // - Toque normal: va al home del MK actual (atributo data-home del <body>, p. ej. "/mk1/").
-// - Mantener presionado 5 segundos: va a Principal ("/").
+// - Mantener presionado 3 segundos: va a Principal ("/").
 (function () {
-  const DURACION = 5000;
+  const DURACION = 3000;
   const destinoMK = document.body.dataset.home || '/';
   const destinoInicio = '/';
   const contenedor = document.getElementById('lienzo') || document.body;
@@ -35,7 +35,7 @@
     .home-general:focus-visible { outline: 3px solid #88A024; outline-offset: 3px; }
     .home-general .casa { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px;
       fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    /* Anillo que se llena durante los 5 segundos */
+    /* Anillo que se llena durante los 3 segundos */
     .home-general .anillo { position: absolute; inset: 0; width: 64px; height: 64px; transform: rotate(-90deg); }
     .home-general .anillo circle { fill: none; stroke-width: 4; }
     .home-general .anillo .pista { stroke: rgba(173,208,16,.18); }
@@ -69,7 +69,7 @@
   const boton = document.createElement('button');
   boton.type = 'button';
   boton.className = 'home-general';
-  boton.setAttribute('aria-label', 'Home. Toca para ir al home del MK; mantén 5 segundos para ir a Principal');
+  boton.setAttribute('aria-label', 'Home. Toca para ir al home del MK; mantén 3 segundos para ir a Principal');
   boton.innerHTML = `
     <svg class="anillo" viewBox="0 0 64 64" aria-hidden="true">
       <circle class="pista" cx="32" cy="32" r="29" />
@@ -110,7 +110,7 @@
 
     // Si sigue presionado un momento, se explica qué está pasando
     temporizadorAviso = setTimeout(() => {
-      aviso.textContent = 'Mantén 5 s para ir a Principal';
+      aviso.textContent = 'Mantén 3 s para ir a Principal';
       aviso.classList.add('visible');
     }, 400);
 
