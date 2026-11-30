@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diagrama de dispersión</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../estilos/sistema.css" />
+  <link rel="stylesheet" href="../../../estilos/graficos.css" />
+  <style>
+    #lienzo { background: var(--white); }
+    .punto { transition: r .12s ease; }
+    .punto.activo { r: 7; }
+  </style>
+</head>
+<body data-home="../../">
+  <div id="marco">
+    <main id="lienzo">
+      <header class="cabecera">
+        <a class="nav-control volver" href="../" aria-label="Volver a Visualización de datos">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        </a>
+        <h1 class="subtitle-20-semi">Diagrama de dispersión</h1>
+      </header>
+
+      <section class="contenido grafico-pagina" id="pagina">
+        <p class="descripcion body-12">Horas de operación vs. fallas registradas por equipo · datos de ejemplo</p>
+        <div class="barra-grafico">
+          <ul class="leyenda body-12" id="leyenda"></ul>
+          <button class="alternar body-12-semi" type="button" id="alternar" aria-pressed="false">Ver tabla</button>
+        </div>
+        <div class="grafico"><svg id="svg" viewBox="0 0 362 400" role="img" aria-label="Diagrama de dispersión de horas de operación contra fallas registradas"></svg></div>
+        <div class="tabla-datos body-12" id="tabla"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../../estilos/escala.js"></script>
+  <script src="../../../estilos/home.js"></script>
+  <script src="../../../estilos/graficos.js"></script>
+  <script>
+    const { el, puntoSvg, mostrar, ocultar, alternarTabla, numero } = Graficos;
+
+    // Tipos de equipo en orden fijo. Paleta de Losa Flotante validada (CVD ΔE ≥ 11).
+    const TIPOS = ['Bombas', 'Motores', 'Compresores'];
+    const COLOR = { 'Bombas': '#88A024', 'Motores': '#C9A400', 'Compresores': '#BB4A4A' };
+
+    // Datos de ejemplo reproducibles (generador con semilla)
+    let semilla = 7;
+    const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+    const DATOS = [];
+    TIPOS.forEach((tipo, t) => {
+      for (let i = 1; i <= 12; i++) {
+        const horas = Math.round(300 + azar() * 4500);
+        const tendencia = [0.0022, 0.0030, 0.0016][t];
+        const fallas = Math.max(0, Math.round(horas * tendencia + (azar() - .5) * 6));
+        DATOS.push({ id: `${tipo.slice(0, 3).toUpperCase()}-${String(i).padStart(2, '0')}`, tipo, horas, fallas });
+      }
+    });
+
+    const W = 362, H = 400, M = { arriba: 28, derecha: 8, abajo: 40, izquierda: 32 };
+    const X_MAX = 5000, Y_MAX = Math.ceil(Math.max(...DATOS.map(d => d.fallas)) / 5) * 5;
+    const sx = v => M.izquierda + v / X_MAX * (W - M.izquierda - M.derecha);
+    const sy = v => H - M.abajo - v / Y_MAX * (H - M.arriba - M.abajo);
+
+    const svg = document.getElementById('svg');
+    const rejilla = el('g', { class: 'rejilla' }, svg);
+    const eje = el('g', { class: 'eje' }, svg);
+
+    // Rejilla y ticks (números redondos)
+    for (let v = 0; v <= Y_MAX; v += 5) {
+      el('line', { x1: M.izquierda, x2: W - M.derecha, y1: sy(v), y2: sy(v) }, rejilla);
+      el('text', { x: M.izquierda - 8, y: sy(v) + 4, 'text-anchor': 'end' }, eje).textContent = v;
+    }
+    for (let v = 0; v <= X_MAX; v += 1000) {
+      el('text', { x: sx(v), y: H - M.abajo + 18, 'text-anchor': v === 0 ? 'start' : (v === X_MAX ? 'end' : 'middle') }, eje).textContent = numero(v);
+    }
+    el('text', { x: W - M.derecha, y: H - 4, 'text-anchor': 'end', class: 'titulo-eje' }, svg).textContent = 'Horas de operación';
+    el('text', { x: 0, y: 10, class: 'titulo-eje' }, svg).textContent = 'Fallas';
+
+    // Puntos: relleno del color del tipo + anillo de 2px del color de la superficie
+    const puntos = DATOS.map(d => {
+      const c = el('circle', { class: 'punto', cx: sx(d.horas), cy: sy(d.fallas), r: 5, fill: COLOR[d.tipo], stroke: '#fff', 'stroke-width': 2 }, svg);
+      return { d, c, x: sx(d.horas), y: sy(d.fallas) };
+    });
+
+    // Hover / toque: el punto más cercano dentro de 24 px (objetivo más grande que la marca)
+    let activo = null;
+    function buscar(e) {
+      const p = puntoSvg(svg, e);
+      let mejor = null, dist = 24;
+      for (const q of puntos) {
+        const dd = Math.hypot(q.x - p.x, q.y - p.y);
+        if (dd < dist) { dist = dd; mejor = q; }
+      }
+      if (activo && activo !== mejor) activo.c.classList.remove('activo');
+      activo = mejor;
+      if (!mejor) { ocultar(); return; }
+      mejor.c.classList.add('activo');
+      svg.appendChild(mejor.c);   // al frente
+      mostrar(`<b>${mejor.d.id}</b> <span class="sec">· ${mejor.d.tipo}</span><br>${numero(mejor.d.horas)} h · ${mejor.d.fallas} fallas`, e);
+    }
+    svg.addEventListener('pointermove', buscar);
+    svg.addEventListener('pointerdown', buscar);
+    svg.addEventListener('pointerleave', () => { if (activo) activo.c.classList.remove('activo'); activo = null; ocultar(); });
+
+    // Leyenda
+    const leyenda = document.getElementById('leyenda');
+    TIPOS.forEach(t => {
+      const li = document.createElement('li');
+      li.innerHTML = `<i style="background:${COLOR[t]}; border-radius:50%"></i>${t}`;
+      leyenda.appendChild(li);
+    });
+
+    // Vista de tabla
+    document.getElementById('tabla').innerHTML =
+      `<table><thead><tr><th>Equipo</th><th>Tipo</th><th class="num">Horas</th><th class="num">Fallas</th></tr></thead><tbody>` +
+      DATOS.map(d => `<tr><td>${d.id}</td><td>${d.tipo}</td><td class="num">${numero(d.horas)}</td><td class="num">${d.fallas}</td></tr>`).join('') +
+      `</tbody></table>`;
+    alternarTabla(document.getElementById('alternar'), document.getElementById('pagina'));
+  </script>
+</body>
+</html>

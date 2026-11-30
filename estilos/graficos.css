@@ -1,0 +1,59 @@
+/* Piezas compartidas por las visualizaciones del Patio de juegos */
+
+.grafico-pagina { display: flex; flex-direction: column; gap: 12px; }
+.grafico-pagina .descripcion { margin: 0; color: var(--gray-400); }
+
+.barra-grafico { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Leyenda: muestra de color + texto en tinta (el texto nunca lleva el color de la serie) */
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; color: var(--gray-500); }
+.leyenda li { display: flex; align-items: center; gap: 6px; }
+.leyenda i { width: 10px; height: 10px; border-radius: 2px; }
+
+/* Botón para alternar entre gráfico y tabla */
+.alternar {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-32);
+  background: var(--white);
+  color: var(--black);
+  cursor: pointer;
+}
+.alternar:active { translate: 0 1px; }
+
+.grafico svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; }
+.grafico .eje text, .grafico .etiqueta { fill: var(--gray-500); font: 400 12px/16px var(--font); }
+.grafico .eje line, .grafico .rejilla line { stroke: var(--gray-100); stroke-width: 1; shape-rendering: crispEdges; }
+.grafico .titulo-eje { fill: var(--gray-400); font: 400 12px/16px var(--font); }
+.grafico .etiqueta-fuerte { fill: var(--black); font: 600 12px/16px var(--font); letter-spacing: .4px; }
+/* Halo del color de la superficie para que las etiquetas se lean sobre las marcas */
+.grafico .halo { paint-order: stroke; stroke: var(--white); stroke-width: 3px; stroke-linejoin: round; }
+
+/* Tooltip */
+.tooltip {
+  position: absolute;
+  z-index: 40;
+  max-width: 220px;
+  padding: 8px 10px;
+  border: 1px solid var(--gray-100);
+  border-radius: var(--radius-8);
+  background: var(--white);
+  box-shadow: var(--shadow-01);
+  color: var(--black);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+.tooltip.visible { opacity: 1; }
+.tooltip b { font-weight: 600; }
+.tooltip .sec { color: var(--gray-400); }
+
+/* Vista de tabla */
+.tabla-datos { display: none; max-height: 520px; overflow-y: auto; }
+.tabla-datos table { width: 100%; border-collapse: collapse; color: var(--black); }
+.tabla-datos th, .tabla-datos td { padding: 6px 4px; border-bottom: 1px solid var(--gray-100); text-align: left; }
+.tabla-datos th { color: var(--gray-400); font-weight: 600; }
+.tabla-datos td.num, .tabla-datos th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ver-tabla .grafico { display: none; }
+.ver-tabla .tabla-datos { display: block; }

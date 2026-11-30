@@ -10,21 +10,21 @@
   <link rel="stylesheet" href="../estilos/sistema.css" />
   <style>
     /* Patio de juegos: espacio para prototipos aislados */
-    #lienzo { background: var(--white); padding: 120px 20px 0; }
-    h1 { margin: 0 0 24px; }
+    #lienzo { background: var(--white); }
     .proyectos { display: flex; flex-direction: column; gap: 12px; }
   </style>
 </head>
 <body data-home="./">
   <div id="marco">
-    <main id="lienzo" aria-label="Patio de juegos">
-      <a class="nav-control volver" href="../" aria-label="Volver a Principal">
-        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-      </a>
+    <main id="lienzo">
+      <header class="cabecera">
+        <a class="nav-control volver" href="../" aria-label="Volver a Principal">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        </a>
+        <h1 class="subtitle-20-semi">Patio de juegos</h1>
+      </header>
 
-      <h1 class="heading">Patio de juegos</h1>
-
-      <nav class="proyectos" aria-label="Prototipos">
+      <nav class="contenido proyectos" aria-label="Prototipos">
         <a class="proyecto corta" href="carrusel/">
           <span class="tile">
             <!-- Tarjetas en carrusel -->

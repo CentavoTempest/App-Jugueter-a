@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gráfico de barras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../estilos/sistema.css" />
+  <link rel="stylesheet" href="../../../estilos/graficos.css" />
+  <style>
+    #lienzo { background: var(--white); }
+    .barra { transition: opacity .12s ease; cursor: pointer; }
+    .atenuado .barra { opacity: .35; }
+    .atenuado .barra.activa { opacity: 1; }
+  </style>
+</head>
+<body data-home="../../">
+  <div id="marco">
+    <main id="lienzo">
+      <header class="cabecera">
+        <a class="nav-control volver" href="../" aria-label="Volver a Visualización de datos">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        </a>
+        <h1 class="subtitle-20-semi">Gráfico de barras</h1>
+      </header>
+
+      <section class="contenido grafico-pagina" id="pagina">
+        <p class="descripcion body-12">Fallas registradas por tipo de equipo este mes · datos de ejemplo</p>
+        <div class="barra-grafico">
+          <span></span>
+          <button class="alternar body-12-semi" type="button" id="alternar" aria-pressed="false">Ver tabla</button>
+        </div>
+        <div class="grafico"><svg id="svg" viewBox="0 0 362 300" role="img" aria-label="Gráfico de barras de fallas por tipo de equipo"></svg></div>
+        <div class="tabla-datos body-12" id="tabla"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../../estilos/escala.js"></script>
+  <script src="../../../estilos/home.js"></script>
+  <script src="../../../estilos/graficos.js"></script>
+  <script>
+    const { el, mostrar, ocultar, alternarTabla, numero } = Graficos;
+
+    // Una sola serie: sin leyenda, la descripción la nombra
+    const COLOR = '#88A024';
+    const DATOS = [
+      ['Bombas', 34], ['Motores', 27], ['Compresores', 19], ['Válvulas', 12], ['Sensores', 8],
+    ];
+
+    const W = 362, H = 300, ETIQ = 92, DER = 36, GROSOR = 24;
+    const max = Math.ceil(Math.max(...DATOS.map(d => d[1])) / 10) * 10;
+    const sx = v => v / max * (W - ETIQ - DER);
+    const banda = H / DATOS.length;
+
+    const svg = document.getElementById('svg');
+    const rejilla = el('g', { class: 'rejilla' }, svg);
+    for (let v = 0; v <= max; v += 10) el('line', { x1: ETIQ + sx(v), x2: ETIQ + sx(v), y1: 0, y2: H }, rejilla);
+
+    const barras = DATOS.map(([nombre, valor], i) => {
+      const y = i * banda + (banda - GROSOR) / 2;
+      const ancho = sx(valor);
+      const g = el('g', { class: 'barra', tabindex: 0 }, svg);
+      // Extremo de datos redondeado (4 px), base recta en el eje
+      el('path', {
+        d: `M${ETIQ},${y} H${ETIQ + ancho - 4} Q${ETIQ + ancho},${y} ${ETIQ + ancho},${y + 4} V${y + GROSOR - 4} Q${ETIQ + ancho},${y + GROSOR} ${ETIQ + ancho - 4},${y + GROSOR} H${ETIQ} Z`,
+        fill: COLOR,
+      }, g);
+      // Zona de toque de toda la banda (más grande que la marca)
+      el('rect', { x: 0, y: i * banda, width: W, height: banda, fill: 'transparent' }, g);
+      el('text', { x: ETIQ - 10, y: y + GROSOR / 2 + 4, 'text-anchor': 'end', class: 'etiqueta' }, g).textContent = nombre;
+      el('text', { x: ETIQ + ancho + 6, y: y + GROSOR / 2 + 4, class: 'etiqueta-fuerte' }, g).textContent = numero(valor);
+
+      const texto = `<b>${nombre}</b><br>${numero(valor)} fallas`;
+      const activar = (e) => { svg.classList.add('atenuado'); barras.forEach(b => b.classList.remove('activa')); g.classList.add('activa'); mostrar(texto, e); };
+      g.addEventListener('pointerenter', activar);
+      g.addEventListener('pointermove', (e) => mostrar(texto, e));
+      g.addEventListener('pointerdown', activar);
+      g.addEventListener('focus', () => { const r = g.getBoundingClientRect(); activar({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); });
+      return g;
+    });
+    const limpiar = () => { svg.classList.remove('atenuado'); barras.forEach(b => b.classList.remove('activa')); ocultar(); };
+    svg.addEventListener('pointerleave', limpiar);
+    barras.forEach(b => b.addEventListener('blur', limpiar));
+
+    // Vista de tabla
+    document.getElementById('tabla').innerHTML =
+      `<table><thead><tr><th>Tipo de equipo</th><th class="num">Fallas</th></tr></thead><tbody>` +
+      DATOS.map(d => `<tr><td>${d[0]}</td><td class="num">${d[1]}</td></tr>`).join('') +
+      `</tbody></table>`;
+    alternarTabla(document.getElementById('alternar'), document.getElementById('pagina'));
+  </script>
+</body>
+</html>

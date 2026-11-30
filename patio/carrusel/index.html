@@ -11,19 +11,10 @@
   <style>
     #lienzo { background: var(--background); }
 
-    .titulo {
-      position: absolute;
-      top: 54px;
-      left: 0;
-      right: 0;
-      margin: 0;
-      text-align: center;
-    }
-
     /* Escenario del carrusel: recibe el gesto de arrastre */
     .escenario {
       position: absolute;
-      top: 138px;
+      top: 120px;
       left: 0;
       width: 402px;
       height: 424px;
@@ -70,7 +61,7 @@
     /* Indicador de posición */
     .puntos {
       position: absolute;
-      top: 586px;
+      top: 568px;
       left: 0;
       right: 0;
       display: flex;
@@ -86,19 +77,20 @@
     }
     .puntos span.activo { width: 24px; background: var(--black); }
 
-    .sobre { position: absolute; top: 622px; left: 46px; right: 46px; }
+    .sobre { position: absolute; top: 604px; left: 46px; right: 46px; }
     .sobre h3 { margin: 0 0 12px; }
     .sobre p { margin: 0; color: var(--gray-500); }
   </style>
 </head>
 <body data-home="../">
   <div id="marco">
-    <main id="lienzo" aria-label="Carrusel">
-      <a class="nav-control volver" href="../" aria-label="Volver al Patio de juegos">
-        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-      </a>
-
-      <h1 class="titulo heading">Carrusel</h1>
+    <main id="lienzo">
+      <header class="cabecera">
+        <a class="nav-control volver" href="../" aria-label="Volver al Patio de juegos">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        </a>
+        <h1 class="subtitle-20-semi">Carrusel</h1>
+      </header>
 
       <div class="escenario" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Proyectos. Arrastra a la izquierda o derecha">
         <article class="carta c1"><h2 class="subtitle-24-semi">Percepción visual</h2><span class="numero body-12-semi">01</span><span class="velo"></span></article>

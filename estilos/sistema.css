@@ -160,3 +160,20 @@ a.proyecto:active { translate: 0 2px; }
 
 /* Botón de regreso en la esquina superior izquierda */
 .volver { position: absolute; top: 52px; left: 20px; z-index: 5; }
+
+/* Cabecera de página: botón de regreso y título (H1) alineados en una fila */
+.cabecera {
+  position: absolute;
+  top: 52px;
+  left: 20px;
+  right: 20px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.cabecera .volver { position: static; flex: none; }
+.cabecera h1 { margin: 0; min-width: 0; }
+
+/* Contenido que empieza justo debajo de la cabecera */
+.contenido { position: absolute; top: 120px; left: 20px; right: 20px; }
