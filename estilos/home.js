@@ -1,7 +1,9 @@
-// Botón home general
-// - Toque normal: va al home del MK actual (atributo data-home del <body>,
-//   ruta relativa a la página, p. ej. "./" o "../").
-// - Mantener presionado 3 segundos: va a Principal (la raíz de la app).
+// Menú inferior flotante con el botón home general
+// - Home (círculo verde):
+//     · toque normal: va al home del MK actual (atributo data-home del <body>,
+//       ruta relativa a la página, p. ej. "./" o "../").
+//     · mantener presionado 3 segundos: va a Principal (la raíz de la app).
+// - Principal, Patio de juegos y Atrás: accesos directos.
 // Las rutas son relativas para que funcione igual en Vercel y en GitHub Pages,
 // donde la app vive dentro de /App-Jugueter-a/.
 (function () {
@@ -10,15 +12,23 @@
   const raiz = new URL('../', document.currentScript.src).href;
   const destinoMK = new URL(document.body.dataset.home || './', window.location.href).href;
   const destinoInicio = raiz;
-  // El botón vive en #marco (no se desplaza con el contenido de #lienzo)
+  const destinoPatio = new URL('patio/', raiz).href;
+
+  // El menú vive en #marco (no se desplaza con el contenido de #lienzo)
   const contenedor = document.getElementById('marco') || document.body;
   const lienzo = document.getElementById('lienzo');
-  const ZONA = 116;   // alto de la barrera inferior: unos píxeles por encima del botón
+
+  // Medidas del menú
+  const ABAJO = 24;          // separación del borde inferior
+  const ALTO = 64;           // alto de la píldora
+  const CIRCULO = 52;        // diámetro del botón home
+  // La barrera empieza a la mitad del círculo home
+  const ZONA = ABAJO + ALTO / 2;
 
   const estilos = document.createElement('style');
   estilos.textContent = `
-    /* Barrera inferior: el contenido termina aquí y nunca queda detrás del botón */
-    #lienzo.con-home { padding-bottom: ${ZONA + 16}px; }
+    /* Barrera inferior: el contenido termina en la mitad del círculo home */
+    #lienzo.con-home { padding-bottom: ${ZONA + 24}px; }
     .home-zona {
       position: fixed;
       left: 0;
@@ -31,47 +41,78 @@
       box-shadow: 0 -4px 8px 0 rgba(170, 175, 182, .25);   /* shadow 01 hacia arriba */
     }
 
-    .home-general {
+    /* Píldora flotante oscura */
+    .menu-inferior {
       position: fixed;
       left: 50%;
-      bottom: 28px;
+      bottom: ${ABAJO}px;
       z-index: 50;
-      width: 64px;
-      height: 64px;
-      margin-left: -32px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: ${ALTO}px;
+      padding: ${(ALTO - CIRCULO) / 2}px;
+      border-radius: ${ALTO / 2}px;
+      transform: translateX(-50%);
+      background: rgba(18, 18, 18, .9);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 6px 0 0 rgba(0,0,0,.16), 0 2px 4px 0 rgba(0,0,0,.16), inset 0 0 0 1px rgba(255,255,255,.06);
+    }
+
+    .menu-inferior .item {
+      position: relative;
+      width: ${CIRCULO}px;
+      height: ${CIRCULO}px;
+      display: grid;
+      place-items: center;
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: #000;
-      color: #ADD010;
-      box-shadow: 0 6px 0 0 rgba(0,0,0,.16), 0 2px 4px 0 rgba(0,0,0,.16);
+      background: transparent;
+      color: rgba(255, 255, 255, .7);
       cursor: pointer;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: color .15s ease, background .15s ease, transform .12s ease;
+    }
+    .menu-inferior .item:hover { color: #fff; background: rgba(255, 255, 255, .06); }
+    .menu-inferior .item:active { transform: scale(.94); }
+    .menu-inferior .item:focus-visible { outline: 3px solid #88A024; outline-offset: 2px; }
+    .menu-inferior .item svg.icono-menu { width: 22px; height: 22px;
+      fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    /* Sección actual: blanco con un punto verde debajo */
+    .menu-inferior .item.actual { color: #fff; }
+    .menu-inferior .item.actual::after {
+      content: ""; position: absolute; bottom: 6px; left: 50%;
+      width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #ADD010;
+    }
+
+    /* Botón home: círculo verde primario */
+    .menu-inferior .home-general {
+      background: #ADD010;
+      color: #000;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform .12s ease, box-shadow .12s ease;
     }
-    .home-general:active, .home-general.cargando { transform: translateY(3px) scale(.96); box-shadow: 0 2px 0 0 rgba(0,0,0,.16); }
-    .home-general:focus-visible { outline: 3px solid #88A024; outline-offset: 3px; }
-    .home-general .casa { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px;
-      fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    /* Anillo que se llena durante los 3 segundos */
-    .home-general .anillo { position: absolute; inset: 0; width: 64px; height: 64px; transform: rotate(-90deg); }
-    .home-general .anillo circle { fill: none; stroke-width: 4; }
-    .home-general .anillo .pista { stroke: rgba(173,208,16,.18); }
+    .menu-inferior .home-general:hover { background: #B8DA1E; color: #000; }
+    .home-general.cargando { transform: scale(.94); }
+    /* Anillo que se llena durante los 3 segundos, por fuera del círculo */
+    .home-general .anillo { position: absolute; inset: -5px; width: ${CIRCULO + 10}px; height: ${CIRCULO + 10}px; transform: rotate(-90deg); pointer-events: none; }
+    .home-general .anillo circle { fill: none; stroke-width: 3; }
     .home-general .anillo .progreso {
       stroke: #ADD010; stroke-linecap: round;
       stroke-dasharray: 182.2; stroke-dashoffset: 182.2;
     }
     .home-general.cargando .anillo .progreso { stroke-dashoffset: 0; transition: stroke-dashoffset ${DURACION}ms linear; }
-    .home-general.completo { background: #ADD010; color: #000; }
+    .menu-inferior .home-general.completo { background: #fff; }
 
     .home-aviso {
       position: fixed;
       left: 50%;
-      bottom: ${ZONA + 12}px;
+      bottom: ${ABAJO + ALTO + 12}px;
       z-index: 50;
       transform: translate(-50%, 8px);
       padding: 8px 12px;
@@ -88,18 +129,52 @@
   `;
   document.head.appendChild(estilos);
 
+  const icono = (rutas) => `<svg class="icono-menu" viewBox="0 0 24 24" aria-hidden="true">${rutas}</svg>`;
+
+  // ---- Menú ----
+  const menu = document.createElement('nav');
+  menu.className = 'menu-inferior';
+  menu.setAttribute('aria-label', 'Menú inferior');
+
   const boton = document.createElement('button');
   boton.type = 'button';
-  boton.className = 'home-general';
+  boton.className = 'item home-general';
   boton.setAttribute('aria-label', 'Home. Toca para ir al home del MK; mantén 3 segundos para ir a Principal');
   boton.innerHTML = `
-    <svg class="anillo" viewBox="0 0 64 64" aria-hidden="true">
-      <circle class="pista" cx="32" cy="32" r="29" />
-      <circle class="progreso" cx="32" cy="32" r="29" />
+    <svg class="anillo" viewBox="0 0 62 62" aria-hidden="true">
+      <circle class="progreso" cx="31" cy="31" r="29" />
     </svg>
-    <svg class="casa" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
-    </svg>`;
+    ${icono('<path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />')}`;
+
+  const enlace = (href, etiqueta, rutas, actual) => {
+    const a = document.createElement('a');
+    a.className = 'item' + (actual ? ' actual' : '');
+    a.href = href;
+    a.setAttribute('aria-label', etiqueta);
+    a.title = etiqueta;
+    if (actual) a.setAttribute('aria-current', 'page');
+    a.innerHTML = icono(rutas);
+    return a;
+  };
+  const enPatio = window.location.href.startsWith(destinoPatio);
+
+  const principal = enlace(destinoInicio, 'Principal',
+    '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />', false);
+  const patio = enlace(destinoPatio, 'Patio de juegos',
+    '<path d="M9 3h6M10 3v6.5L4.6 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.4-2.6L14 9.5V3" /><path d="M7.5 15h9" />', enPatio);
+
+  const atras = document.createElement('button');
+  atras.type = 'button';
+  atras.className = 'item';
+  atras.setAttribute('aria-label', 'Atrás');
+  atras.title = 'Atrás';
+  atras.innerHTML = icono('<path d="M19 12H5" /><path d="m12 19-7-7 7-7" />');
+  atras.addEventListener('click', () => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = destinoMK;
+  });
+
+  menu.append(boton, principal, patio, atras);
 
   const aviso = document.createElement('div');
   aviso.className = 'home-aviso';
@@ -116,10 +191,9 @@
     lienzo.classList.add('con-home');
   }
 
-  contenedor.appendChild(zona);
-  contenedor.appendChild(aviso);
-  contenedor.appendChild(boton);
+  contenedor.append(zona, aviso, menu);
 
+  // ---- Toque / presión larga del botón home ----
   let temporizador = null;
   let temporizadorAviso = null;
   let presionado = false;
