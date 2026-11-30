@@ -12,6 +12,69 @@
     /* Patio de juegos: espacio para prototipos aislados */
     #lienzo { background: var(--white); }
     .proyectos { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ---- Desplegable ---- */
+    button.proyecto {
+      width: 100%;
+      border: 0;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .desplegable .chevron svg { transition: rotate .3s ease; }
+    .desplegable.abierto .chevron svg { rotate: 180deg; }
+    .desplegable.abierto > button.proyecto { background: var(--gray-100); }
+
+    /* El panel crece de 0 a su altura real */
+    .opciones {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows .35s ease;
+    }
+    .desplegable.abierto .opciones { grid-template-rows: 1fr; }
+    .opciones-int {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-left: 43px;               /* sangría: alineado bajo el centro del icono */
+      padding-left: 16px;
+      border-left: 2px solid var(--gray-100);
+    }
+    .opciones-int::before, .opciones-int::after { content: ""; height: 0; }
+
+    .opcion {
+      display: grid;
+      grid-template-columns: 40px 1fr 20px;
+      align-items: center;
+      gap: 12px;
+      height: 64px;
+      padding: 12px;
+      border-radius: var(--radius-16);
+      background: var(--background);
+      color: var(--black);
+      text-decoration: none;
+      transition: background .12s ease, translate .12s ease;
+    }
+    .opcion:hover { background: var(--gray-100); }
+    .opcion:active { translate: 0 2px; }
+    .opcion .tile {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius-8);
+      background: var(--black);
+      color: var(--green-100);
+    }
+    .opcion .tile svg { width: 20px; height: 20px; }
+    .opcion .flecha { width: 20px; height: 20px; color: var(--gray-400); }
+
+    /* Las opciones aparecen de pequeñas a grandes al abrir */
+    .desplegable.abierto .opcion { animation: crecer 500ms cubic-bezier(.2, .9, .25, 1) backwards; }
+    .desplegable.abierto .opcion:nth-child(1) { animation-delay: 80ms; }
+    .desplegable.abierto .opcion:nth-child(2) { animation-delay: 160ms; }
+    .desplegable.abierto .opcion:nth-child(3) { animation-delay: 240ms; }
   </style>
 </head>
 <body data-home="./">
@@ -21,7 +84,7 @@
         <a class="nav-control volver" href="../" aria-label="Volver a Principal">
           <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
         </a>
-        <h1 class="subtitle-20-semi">Patio de juegos</h1>
+        <h1 class="heading">Patio de juegos</h1>
       </header>
 
       <nav class="contenido proyectos" aria-label="Prototipos">
@@ -38,23 +101,61 @@
           </span>
         </a>
 
-        <a class="proyecto corta" href="datos/">
-          <span class="tile">
-            <!-- Gráfico de barras -->
-            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16" /><path d="M7 16v-5M12 16V6M17 16v-8" /></svg>
-          </span>
-          <span class="texto">
-            <span class="subtitle-20-semi">Visualización de datos</span>
-          </span>
-          <span class="nav-control ir" aria-hidden="true">
-            <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
-          </span>
-        </a>
+        <div class="desplegable" id="datos">
+          <button class="proyecto corta" type="button" aria-expanded="false" aria-controls="opciones-datos" style="animation-delay: 380ms">
+            <span class="tile">
+              <!-- Gráfico de barras -->
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16" /><path d="M7 16v-5M12 16V6M17 16v-8" /></svg>
+            </span>
+            <span class="texto">
+              <span class="subtitle-20-semi">Visualización de datos</span>
+            </span>
+            <span class="nav-control ir chevron" aria-hidden="true">
+              <svg class="icono" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+            </span>
+          </button>
+
+          <div class="opciones" id="opciones-datos">
+            <div class="opciones-int">
+              <a class="opcion" href="datos/aluvial/">
+                <span class="tile"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2c6 0 6 14 12 14h2" /><path d="M4 12h2c5 0 6-7 12-7h2" /><path d="M4 19h2c5 0 7-7 12-7h2" /></svg></span>
+                <span class="body-16-semi">Diagrama aluvial</span>
+                <svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              </a>
+              <a class="opcion" href="datos/dispersion/">
+                <span class="tile"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16" /><circle cx="9" cy="14" r="1.5" /><circle cx="13" cy="10" r="1.5" /><circle cx="17" cy="7" r="1.5" /><circle cx="15" cy="15" r="1.5" /></svg></span>
+                <span class="body-16-semi">Diagrama de dispersión</span>
+                <svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              </a>
+              <a class="opcion" href="datos/barras/">
+                <span class="tile"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16" /><path d="M4 7h14M4 12h10M4 17h6" /></svg></span>
+                <span class="body-16-semi">Gráfico de barras</span>
+                <svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              </a>
+            </div>
+          </div>
+        </div>
       </nav>
     </main>
   </div>
   <script src="../estilos/escala.js"></script>
   <script src="../estilos/home.js"></script>
-  <script>document.getElementById('lienzo').classList.add('entrar');</script>
+  <script>
+    document.getElementById('lienzo').classList.add('entrar');
+
+    // Desplegable de Visualización de datos
+    const desplegable = document.getElementById('datos');
+    const boton = desplegable.querySelector('button');
+    const enlaces = desplegable.querySelectorAll('.opcion');
+    function abrir(abierto) {
+      desplegable.classList.toggle('abierto', abierto);
+      boton.setAttribute('aria-expanded', String(abierto));
+      enlaces.forEach(a => a.tabIndex = abierto ? 0 : -1);   // cerrado: fuera del orden de tabulación
+    }
+    boton.addEventListener('click', () => abrir(!desplegable.classList.contains('abierto')));
+
+    // Al volver desde una visualización (enlace con #datos) el desplegable ya está abierto
+    abrir(location.hash === '#datos');
+  </script>
 </body>
 </html>

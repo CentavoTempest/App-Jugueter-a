@@ -177,3 +177,14 @@ a.proyecto:active { translate: 0 2px; }
 
 /* Contenido que empieza justo debajo de la cabecera */
 .contenido { position: absolute; top: 120px; left: 20px; right: 20px; }
+
+/* H1 de página con el estilo heading (32/40). Si el título ocupa dos líneas,
+   el botón de regreso queda alineado con la primera. */
+.cabecera { align-items: flex-start; }
+.cabecera h1 { padding-top: 2px; }
+
+/* Páginas cuyo contenido sigue a la cabecera en el flujo normal
+   (así un título de dos líneas empuja el contenido hacia abajo) */
+.pagina-flujo { padding: 52px 20px 0; }
+.pagina-flujo .cabecera { position: static; }
+.pagina-flujo .contenido { position: static; margin-top: 24px; }

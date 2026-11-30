@@ -57,3 +57,25 @@
 .tabla-datos td.num, .tabla-datos th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .ver-tabla .grafico { display: none; }
 .ver-tabla .tabla-datos { display: block; }
+
+/* Filtros tipo chip (filterbar del sistema): activo en negro, inactivo en gris */
+.filtros { display: flex; flex-direction: column; gap: 8px; }
+.filtros-etiqueta { color: var(--gray-400); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-32);
+  background: var(--gray-100);
+  color: var(--gray-500);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, translate .1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip i { width: 8px; height: 8px; border-radius: 50%; }
+.chip.activo { background: var(--black); color: var(--white); }
+.chip:active { translate: 0 1px; }

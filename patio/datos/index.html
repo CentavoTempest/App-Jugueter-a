@@ -2,75 +2,12 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Visualización de datos</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../estilos/sistema.css" />
-  <style>
-    #lienzo { background: var(--white); }
-    .proyectos { display: flex; flex-direction: column; gap: 12px; }
-    .proyecto .texto small { color: var(--gray-400); }
-  </style>
+  <!-- Las visualizaciones ahora se eligen desde el desplegable del Patio de juegos -->
+  <meta http-equiv="refresh" content="0; url=../#datos" />
+  <script>location.replace('../#datos');</script>
 </head>
-<body data-home="../">
-  <div id="marco">
-    <main id="lienzo">
-      <header class="cabecera">
-        <a class="nav-control volver" href="../" aria-label="Volver al Patio de juegos">
-          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-        </a>
-        <h1 class="subtitle-20-semi">Visualización de datos</h1>
-      </header>
-
-      <nav class="contenido proyectos" aria-label="Tipos de visualización">
-        <a class="proyecto corta" href="aluvial/">
-          <span class="tile">
-            <!-- Flujos -->
-            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2c6 0 6 14 12 14h2" /><path d="M4 12h2c5 0 6-7 12-7h2" /><path d="M4 19h2c5 0 7-7 12-7h2" /></svg>
-          </span>
-          <span class="texto">
-            <span class="subtitle-20-semi">Diagrama aluvial</span>
-            <small class="body-12">Flujos entre categorías</small>
-          </span>
-          <span class="nav-control ir" aria-hidden="true">
-            <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
-          </span>
-        </a>
-
-        <a class="proyecto corta" href="dispersion/">
-          <span class="tile">
-            <!-- Puntos -->
-            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16" /><circle cx="9" cy="14" r="1.5" /><circle cx="13" cy="10" r="1.5" /><circle cx="17" cy="7" r="1.5" /><circle cx="15" cy="15" r="1.5" /></svg>
-          </span>
-          <span class="texto">
-            <span class="subtitle-20-semi">Diagrama de dispersión</span>
-            <small class="body-12">Relación entre dos medidas</small>
-          </span>
-          <span class="nav-control ir" aria-hidden="true">
-            <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
-          </span>
-        </a>
-
-        <a class="proyecto corta" href="barras/">
-          <span class="tile">
-            <!-- Barras horizontales -->
-            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16" /><path d="M4 7h14M4 12h10M4 17h6" /></svg>
-          </span>
-          <span class="texto">
-            <span class="subtitle-20-semi">Gráfico de barras</span>
-            <small class="body-12">Comparar cantidades</small>
-          </span>
-          <span class="nav-control ir" aria-hidden="true">
-            <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
-          </span>
-        </a>
-      </nav>
-    </main>
-  </div>
-  <script src="../../estilos/escala.js"></script>
-  <script src="../../estilos/home.js"></script>
-  <script>document.getElementById('lienzo').classList.add('entrar');</script>
+<body>
+  <a href="../#datos">Ir a Visualización de datos</a>
 </body>
 </html>

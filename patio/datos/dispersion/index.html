@@ -11,28 +11,27 @@
   <link rel="stylesheet" href="../../../estilos/graficos.css" />
   <style>
     #lienzo { background: var(--white); }
-    .punto { transition: r .12s ease; }
-    .punto.activo { r: 7; }
   </style>
 </head>
 <body data-home="../../">
   <div id="marco">
-    <main id="lienzo">
+    <main id="lienzo" class="pagina-flujo">
       <header class="cabecera">
-        <a class="nav-control volver" href="../" aria-label="Volver a Visualización de datos">
+        <a class="nav-control volver" href="../../#datos" aria-label="Volver a Visualización de datos">
           <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
         </a>
-        <h1 class="subtitle-20-semi">Diagrama de dispersión</h1>
+        <h1 class="heading">Diagrama de dispersión</h1>
       </header>
 
       <section class="contenido grafico-pagina" id="pagina">
-        <p class="descripcion body-12">Horas de operación vs. fallas registradas por equipo · datos de ejemplo</p>
         <div class="barra-grafico">
-          <ul class="leyenda body-12" id="leyenda"></ul>
+          <p class="descripcion body-12">Horas de operación vs. fallas por equipo · datos de ejemplo</p>
           <button class="alternar body-12-semi" type="button" id="alternar" aria-pressed="false">Ver tabla</button>
         </div>
-        <div class="grafico"><svg id="svg" viewBox="0 0 362 400" role="img" aria-label="Diagrama de dispersión de horas de operación contra fallas registradas"></svg></div>
+        <ul class="leyenda body-12" id="leyenda"></ul>
+        <div class="grafico"><svg id="svg" viewBox="0 0 362 360" role="img" aria-label="Diagrama de dispersión de horas de operación contra fallas registradas"></svg></div>
         <div class="tabla-datos body-12" id="tabla"></div>
+        <div id="filtro"></div>
       </section>
     </main>
   </div>
@@ -41,7 +40,7 @@
   <script src="../../../estilos/home.js"></script>
   <script src="../../../estilos/graficos.js"></script>
   <script>
-    const { el, puntoSvg, mostrar, ocultar, alternarTabla, numero } = Graficos;
+    const { el, puntoSvg, mostrar, ocultar, alternarTabla, animar, curvas, filtros, numero } = Graficos;
 
     // Tipos de equipo en orden fijo. Paleta de Losa Flotante validada (CVD ΔE ≥ 11).
     const TIPOS = ['Bombas', 'Motores', 'Compresores'];
@@ -60,16 +59,16 @@
       }
     });
 
-    const W = 362, H = 400, M = { arriba: 28, derecha: 8, abajo: 40, izquierda: 32 };
+    // Escalas fijas: al filtrar no cambian, así los puntos se comparan entre tipos
+    const W = 362, H = 360, M = { arriba: 28, derecha: 8, abajo: 40, izquierda: 32 };
     const X_MAX = 5000, Y_MAX = Math.ceil(Math.max(...DATOS.map(d => d.fallas)) / 5) * 5;
     const sx = v => M.izquierda + v / X_MAX * (W - M.izquierda - M.derecha);
     const sy = v => H - M.abajo - v / Y_MAX * (H - M.arriba - M.abajo);
+    const BASE = sy(0);
 
     const svg = document.getElementById('svg');
     const rejilla = el('g', { class: 'rejilla' }, svg);
     const eje = el('g', { class: 'eje' }, svg);
-
-    // Rejilla y ticks (números redondos)
     for (let v = 0; v <= Y_MAX; v += 5) {
       el('line', { x1: M.izquierda, x2: W - M.derecha, y1: sy(v), y2: sy(v) }, rejilla);
       el('text', { x: M.izquierda - 8, y: sy(v) + 4, 'text-anchor': 'end' }, eje).textContent = v;
@@ -79,32 +78,77 @@
     }
     el('text', { x: W - M.derecha, y: H - 4, 'text-anchor': 'end', class: 'titulo-eje' }, svg).textContent = 'Horas de operación';
     el('text', { x: 0, y: 10, class: 'titulo-eje' }, svg).textContent = 'Fallas';
+    const capaPuntos = el('g', {}, svg);
 
-    // Puntos: relleno del color del tipo + anillo de 2px del color de la superficie
-    const puntos = DATOS.map(d => {
-      const c = el('circle', { class: 'punto', cx: sx(d.horas), cy: sy(d.fallas), r: 5, fill: COLOR[d.tipo], stroke: '#fff', 'stroke-width': 2 }, svg);
-      return { d, c, x: sx(d.horas), y: sy(d.fallas) };
-    });
+    // Puntos: relleno del color del tipo + anillo de 2 px del color de la superficie.
+    // Todos nacen en la base del gráfico (fallas = 0) y suben a su lugar.
+    const puntos = DATOS
+      .slice().sort((a, b) => a.horas - b.horas)       // suben en orden de izquierda a derecha
+      .map(d => {
+        const c = el('circle', { cx: sx(d.horas), cy: BASE, r: 5, fill: COLOR[d.tipo], stroke: '#fff', 'stroke-width': 2, opacity: 0 }, capaPuntos);
+        return { d, c, x: sx(d.horas), y: sy(d.fallas), actual: BASE, visible: false };
+      });
 
-    // Hover / toque: el punto más cercano dentro de 24 px (objetivo más grande que la marca)
+    let filtro = 'Global';
+    let generacion = 0;
+
+    function aplicar() {
+      const mia = ++generacion;
+      const vigente = () => mia === generacion;
+      ocultar();
+      let orden = 0;
+      puntos.forEach((p) => {
+        const mostrarlo = filtro === 'Global' || p.d.tipo === filtro;
+        const desde = p.actual;
+        if (mostrarlo) {
+          p.visible = true;
+          p.c.style.display = '';
+          // Sube desde donde esté hasta su lugar, con un pequeño rebote al llegar
+          animar({
+            duracion: 750, retraso: orden++ * 28, curva: curvas.rebote, vigente,
+            paso: (v) => {
+              p.actual = desde + (p.y - desde) * v;
+              p.c.setAttribute('cy', p.actual);
+              p.c.setAttribute('opacity', Math.min(1, v * 3));
+            },
+          });
+        } else if (p.visible) {
+          p.visible = false;
+          // Baja a la base y desaparece
+          animar({
+            duracion: 400, curva: curvas.salida, vigente,
+            paso: (v) => {
+              p.actual = desde + (BASE - desde) * v;
+              p.c.setAttribute('cy', p.actual);
+              p.c.setAttribute('opacity', 1 - v);
+              if (v === 1) p.c.style.display = 'none';
+            },
+          });
+        }
+      });
+      tabla();
+    }
+
+    // Hover / toque: el punto visible más cercano dentro de 24 px (objetivo más grande que la marca)
     let activo = null;
     function buscar(e) {
-      const p = puntoSvg(svg, e);
+      const q = puntoSvg(svg, e);
       let mejor = null, dist = 24;
-      for (const q of puntos) {
-        const dd = Math.hypot(q.x - p.x, q.y - p.y);
-        if (dd < dist) { dist = dd; mejor = q; }
+      for (const p of puntos) {
+        if (!p.visible) continue;
+        const dd = Math.hypot(p.x - q.x, p.actual - q.y);
+        if (dd < dist) { dist = dd; mejor = p; }
       }
-      if (activo && activo !== mejor) activo.c.classList.remove('activo');
+      if (activo && activo !== mejor) activo.c.setAttribute('r', 5);
       activo = mejor;
       if (!mejor) { ocultar(); return; }
-      mejor.c.classList.add('activo');
-      svg.appendChild(mejor.c);   // al frente
+      mejor.c.setAttribute('r', 7);
+      capaPuntos.appendChild(mejor.c);   // al frente
       mostrar(`<b>${mejor.d.id}</b> <span class="sec">· ${mejor.d.tipo}</span><br>${numero(mejor.d.horas)} h · ${mejor.d.fallas} fallas`, e);
     }
     svg.addEventListener('pointermove', buscar);
     svg.addEventListener('pointerdown', buscar);
-    svg.addEventListener('pointerleave', () => { if (activo) activo.c.classList.remove('activo'); activo = null; ocultar(); });
+    svg.addEventListener('pointerleave', () => { if (activo) activo.c.setAttribute('r', 5); activo = null; ocultar(); });
 
     // Leyenda
     const leyenda = document.getElementById('leyenda');
@@ -114,12 +158,25 @@
       leyenda.appendChild(li);
     });
 
-    // Vista de tabla
-    document.getElementById('tabla').innerHTML =
-      `<table><thead><tr><th>Equipo</th><th>Tipo</th><th class="num">Horas</th><th class="num">Fallas</th></tr></thead><tbody>` +
-      DATOS.map(d => `<tr><td>${d.id}</td><td>${d.tipo}</td><td class="num">${numero(d.horas)}</td><td class="num">${d.fallas}</td></tr>`).join('') +
-      `</tbody></table>`;
+    // Filtro: Global o un tipo de equipo
+    filtros(document.getElementById('filtro'), {
+      etiqueta: 'Mostrar',
+      opciones: [{ valor: 'Global', texto: 'Global' }, ...TIPOS.map(t => ({ valor: t, texto: t, color: COLOR[t] }))],
+      seleccion: 'Global',
+      alCambiar: (v) => { filtro = v; aplicar(); },
+    });
+
+    // Vista de tabla (respeta el filtro)
+    function tabla() {
+      const filas = DATOS.filter(d => filtro === 'Global' || d.tipo === filtro);
+      document.getElementById('tabla').innerHTML =
+        `<table><thead><tr><th>Equipo</th><th>Tipo</th><th class="num">Horas</th><th class="num">Fallas</th></tr></thead><tbody>` +
+        filas.map(d => `<tr><td>${d.id}</td><td>${d.tipo}</td><td class="num">${numero(d.horas)}</td><td class="num">${d.fallas}</td></tr>`).join('') +
+        `</tbody></table>`;
+    }
+
     alternarTabla(document.getElementById('alternar'), document.getElementById('pagina'));
+    aplicar();
   </script>
 </body>
 </html>
