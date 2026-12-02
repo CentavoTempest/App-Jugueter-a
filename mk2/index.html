@@ -38,7 +38,7 @@
     /* Tarjeta-botón de cada apartado */
     .apartado {
       display: grid;
-      grid-template-columns: 64px 1fr 44px;
+      grid-template-columns: 64px 1fr auto;
       align-items: center;
       gap: 16px;
       height: 112px;
@@ -71,7 +71,7 @@
     .apartado .texto small { color: var(--gray-400); }
     .apartado .ir { pointer-events: none; }
 
-    /* Apartado destacado: negro y sin sombra (ver .destacado en estilos/sistema.css) */
+    /* Todos los apartados con el mismo color (gris del sistema), sin sombra */
 
     /* Aparición: de pequeño a grande con un pequeño rebote */
     .entrar .apartado { animation: crecer 700ms cubic-bezier(.2, .9, .25, 1) forwards; }
@@ -91,7 +91,7 @@
 
     /* Pantallas angostas (≤ 360 px): tarjetas más compactas para que el título no choque con la flecha */
     @container (max-width: 360px) {
-      .apartado { grid-template-columns: 48px 1fr 36px; gap: 12px; padding: 12px; }
+      .apartado { grid-template-columns: 48px 1fr auto; gap: 12px; padding: 12px; }
       .apartado .tile { width: 48px; height: 48px; }
       .apartado .tile svg { width: 24px; height: 24px; }
       .apartado .ir { width: 36px; height: 36px; }
@@ -118,12 +118,9 @@
               <span class="subtitle-20-semi">Mantenimiento</span>
               <small class="body-12">Equipos y órdenes de trabajo</small>
             </span>
-            <span class="nav-control ir" aria-hidden="true">
-              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
-            </span>
           </a>
 
-          <a class="apartado destacado inactivo" role="link" aria-disabled="true">
+          <a class="apartado inactivo" role="link" aria-disabled="true">
             <span class="tile">
               <!-- Casco -->
               <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" /><path d="M14 6a6 6 0 0 1 6 6v3" /><path d="M4 15v-3a6 6 0 0 1 6-6" /><rect x="2" y="15" width="20" height="4" rx="1" /></svg>
@@ -131,9 +128,6 @@
             <span class="texto">
               <span class="subtitle-20-semi">Operarios</span>
               <small class="body-12">Turnos y personal en planta</small>
-            </span>
-            <span class="nav-control ir" aria-hidden="true">
-              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
             </span>
           </a>
 
@@ -145,9 +139,6 @@
             <span class="texto">
               <span class="subtitle-20-semi">Equipo de Ingeniería</span>
               <small class="body-12">Proyectos y soporte técnico</small>
-            </span>
-            <span class="nav-control ir" aria-hidden="true">
-              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
             </span>
           </a>
         </nav>

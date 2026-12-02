@@ -38,6 +38,20 @@
     .qr .codigo svg { display: block; width: 100%; height: 100%; }
     .qr span { font: 400 18px/23px var(--font); }
 
+    /* Máquina en uso (en lugar del QR) */
+    .en-uso { color: var(--black); }
+    .en-uso:hover { background: var(--white); }
+    .en-uso:active { translate: none; }
+    .en-uso .maquina-icono {
+      flex: none; width: 96px; height: 96px; display: grid; place-items: center;
+      border-radius: 10px; background: var(--black); color: var(--green-100);
+    }
+    .en-uso .maquina-icono svg { width: 48px; height: 48px; }
+    .en-uso .en-uso-texto { display: flex; flex-direction: column; gap: 2px; }
+    .en-uso small { font: 400 14px/18px var(--font); color: var(--gray-400); }
+    .en-uso strong { font: 700 28px/32px var(--font); color: var(--black); }
+    .en-uso .estado-maquina { color: var(--gray-500); }
+
     h2 { margin: 28px 0 14px; color: var(--green-100); font: 700 18px/24px var(--font); }
     .rejilla { display: grid; gap: 20px; }
     .maquinas { grid-template-columns: 1fr 1fr; }
@@ -84,6 +98,26 @@
   <script src="../../estilos/qr.js"></script>
   <script>
     document.getElementById('codigo').innerHTML = qrFicticio(11);
+
+    // Si ya se habilitó una máquina, en lugar del QR se muestra "Usando <máquina>"
+    let enUso = null;
+    try { enUso = sessionStorage.getItem('maquina-en-uso'); } catch (_) {}
+    if (enUso) {
+      const qr = document.querySelector('.qr');
+      const tarjeta = document.createElement('div');
+      tarjeta.className = 'qr en-uso crece';
+      tarjeta.style.animationDelay = '150ms';
+      tarjeta.innerHTML = `
+        <span class="maquina-icono" aria-hidden="true">
+          <svg class="icono" viewBox="0 0 24 24"><path d="M3 17V9h7l3 5h2" /><path d="M10 9V5h3" /><path d="M15 14V4h2v13" /><path d="M17 17h4" /><circle cx="6" cy="18" r="2" /><circle cx="12" cy="18" r="2" /></svg>
+        </span>
+        <span class="en-uso-texto">
+          <small>Usando</small>
+          <strong>${enUso}</strong>
+          <small class="estado-maquina">Equipo habilitado · ADL-MAN-01</small>
+        </span>`;
+      qr.replaceWith(tarjeta);
+    }
     document.getElementById('lienzo').classList.add('entrar');
   </script>
 </body>

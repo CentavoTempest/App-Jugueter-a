@@ -3,22 +3,358 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MK 1 · Máquina</title>
+  <title>MK 1 · Habilitación de equipo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../estilos/sistema.css" />
   <style>
-    /* Pantalla de la máquina escaneada: en blanco de momento */
     #lienzo { background: var(--white); }
+    .cabecera h1 { color: var(--green-100); }
+    .equipo { margin: 8px 0 0 60px; color: var(--gray-400); }
+
+    h2 { margin: 28px 0 14px; color: var(--green-100); font: 700 20px/24px var(--font); }
+    dl { margin: 0; }
+    .dato { margin: 0 0 14px; }
+    .dato dt { color: var(--green-100); font: 600 14px/18px var(--font); }
+    .dato dd { margin: 2px 0 0; color: var(--gray-500); font: 400 18px/24px var(--font); }
+    .dato small { color: var(--gray-400); font-size: 12px; }
+
+    /* Cuadros grises de cada paso */
+    .caja { padding: 16px; border-radius: var(--radius-16); background: var(--gray-100); }
+    .caja p { margin: 0; }
+    .caja .nota { color: var(--gray-500); }
+
+    /* Lista de inspección */
+    .revision { margin: 0; padding: 0; list-style: none; }
+    .revision li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .revision li:first-child { padding-top: 0; }
+    .opciones-revision { display: flex; gap: 6px; flex: none; }
+
+    /* Botones: sin sombra, sin verde; blancos sobre el cuadro gris */
+    .boton {
+      border: 1px solid var(--gray-200);
+      background: var(--white);
+      color: var(--black);
+      font: 600 16px/24px var(--font);
+      cursor: pointer;
+      transition: background .12s ease, color .12s ease, translate .12s ease, opacity .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .boton:not(:disabled):active { translate: 0 1px; }
+    .boton:disabled { opacity: .45; cursor: not-allowed; }
+    .eleccion { height: 36px; padding: 0 14px; border-radius: var(--radius-8); font-size: 14px; }
+    .eleccion[aria-pressed="true"].bien  { background: var(--green-100); border-color: var(--green-100); color: var(--black); }
+    .eleccion[aria-pressed="true"].falla { background: var(--red-200); border-color: var(--red-200); color: var(--white); }
+    .ancho { width: 100%; height: 48px; margin-top: 16px; border-radius: var(--radius-16); }
+    .boton.ancho:not(:disabled):hover { background: var(--background); }
+
+    .mensaje { margin-top: 12px !important; padding: 10px 12px; border-radius: var(--radius-8); font: 400 14px/20px var(--font); }
+    .mensaje:empty { display: none; }
+    .mensaje.ok    { background: var(--white); color: var(--black); border-left: 4px solid var(--green-100); }
+    .mensaje.error { background: #F7E3E3; color: #7A2424; }
+    .mensaje.aviso { background: #FFF4C7; color: #6B5600; }
+
+    /* ---- 3. Deslizante para enviar ---- */
+    .deslizante {
+      position: relative;
+      height: 56px;
+      border-radius: var(--radius-16);
+      background: var(--gray-100);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .deslizante .relleno {           /* la barra verde que se llena detrás del botón */
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 72px;
+      border-radius: var(--radius-16);
+      background: var(--green-100);
+    }
+    .deslizante .texto {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding-left: 72px;
+      color: var(--gray-400);
+      pointer-events: none;
+    }
+    .deslizante .tirador {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 72px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: var(--radius-16);
+      background: var(--green-100);
+      color: var(--black);
+      cursor: grab;
+      touch-action: none;
+    }
+    .deslizante .tirador svg { width: 24px; height: 24px; }
+    .deslizante.arrastrando .tirador { cursor: grabbing; }
+    .deslizante.deshabilitado { opacity: .45; }
+    .deslizante.deshabilitado .tirador { cursor: not-allowed; }
+
+    /* ---- Pantalla de envío ---- */
+    .envio {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 0 40px;
+      background: var(--white);
+      text-align: center;
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+    .envio.visible { opacity: 1; }
+    .envio img { width: 120px; height: auto; }
+    .envio .porcentaje { font: 700 40px/44px var(--font); color: var(--black); }
+    .envio .paso { color: var(--gray-500); min-height: 24px; }
+    .envio .barra { width: 100%; max-width: 260px; height: 8px; border-radius: 4px; background: var(--gray-100); overflow: hidden; }
+    .envio .barra span { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--green-100); }
+    .envio .hecho { display: none; flex-direction: column; align-items: center; gap: 16px; }
+    .envio.listo .progreso-envio { display: none; }
+    .envio.listo .hecho { display: flex; animation: crecer 600ms cubic-bezier(.2, .9, .25, 1); }
+    .envio .check { width: 72px; height: 72px; border-radius: 50%; background: var(--green-100); display: grid; place-items: center; }
+    .envio .check svg { width: 36px; height: 36px; color: var(--black); }
+    .envio .hecho p { margin: 0; color: var(--black); font: 700 22px/28px var(--font); }
   </style>
 </head>
 <body data-home="../">
   <div id="marco">
-    <main id="lienzo" class="pagina-flujo" aria-label="Máquina">
-      <a class="nav-control volver" href="inicio.html" aria-label="Volver a la interfaz de operario">
-        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-      </a>
+    <main id="lienzo" class="pagina-flujo">
+      <header class="cabecera">
+        <a class="nav-control volver" href="inicio.html" aria-label="Volver a la interfaz de operario">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        </a>
+        <h1 class="heading">Habilitación de equipo</h1>
+      </header>
+      <p class="equipo body-12-semi">MANITOU-01 · ADL-MAN-01</p>
+
+      <!-- 1. Inspección -->
+      <h2>1. Inspección</h2>
+      <dl>
+        <div class="dato"><dt>Operario</dt><dd>Marcos Navarro</dd></div>
+        <div class="dato"><dt>Estado del equipo</dt><dd>Operativo <small>· lo pone Mantenimiento</small></dd></div>
+      </dl>
+      <section class="caja" aria-labelledby="t-inspeccion">
+        <p class="body-16-semi" id="t-inspeccion">Inspección diaria</p>
+        <p class="nota body-12" style="margin: 4px 0 12px">Con señal. Si queda aprobada, el teléfono recibe el pase y lo guarda.</p>
+        <ul class="revision" id="revision"></ul>
+        <button class="boton ancho" type="button" id="guardar">Guardar inspección</button>
+        <p class="mensaje" id="mensaje-inspeccion" role="status"></p>
+      </section>
+
+      <!-- 2. Habilitar equipo -->
+      <h2>2. Habilitar equipo</h2>
+      <section class="caja" aria-labelledby="t-bluetooth">
+        <p class="body-16-semi" id="t-bluetooth">Habilitar por Bluetooth</p>
+        <p class="nota body-12" style="margin-top: 4px">Esto ya no necesita señal: junto al equipo, con la llave en ON.</p>
+        <p class="mensaje aviso" id="mensaje-bluetooth" role="status">No hay pase guardado: haz primero la inspección (paso 1).</p>
+        <button class="boton ancho" type="button" id="conectar" disabled>Conectar y habilitar</button>
+      </section>
+
+      <!-- 3. Enviar reporte -->
+      <h2>3. Enviar reporte</h2>
+      <div class="deslizante deshabilitado" id="deslizante" aria-disabled="true">
+        <span class="relleno" id="relleno"></span>
+        <span class="texto body-16" id="texto-deslizante">Completa los pasos 1 y 2</span>
+        <button class="tirador" type="button" id="tirador" aria-label="Desliza para enviar el reporte" disabled>
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+        </button>
+      </div>
     </main>
   </div>
+
   <script src="../../estilos/escala.js"></script>
   <script src="../../estilos/home.js"></script>
+  <script>
+    const MAQUINA = 'Manitou';
+    const PUNTOS = ['Frenos', 'Luces y direccionales', 'Llantas', 'Nivel de aceite', 'Cinturón de seguridad', 'Extintor'];
+    const respuestas = {};
+    let paseGuardado = false;
+    let conectado = false;
+
+    // ---- 1. Inspección ----
+    const lista = document.getElementById('revision');
+    const guardar = document.getElementById('guardar');
+    const msjInspeccion = document.getElementById('mensaje-inspeccion');
+
+    PUNTOS.forEach((punto) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="body-16">${punto}</span>
+        <span class="opciones-revision" role="group" aria-label="${punto}">
+          <button class="boton eleccion bien" type="button" aria-pressed="false">Bien</button>
+          <button class="boton eleccion falla" type="button" aria-pressed="false">Falla</button>
+        </span>`;
+      const [bien, falla] = li.querySelectorAll('button');
+      const elegir = (valor) => {
+        respuestas[punto] = valor;
+        bien.setAttribute('aria-pressed', String(valor === 'bien'));
+        falla.setAttribute('aria-pressed', String(valor === 'falla'));
+        msjInspeccion.textContent = '';
+      };
+      bien.addEventListener('click', () => elegir('bien'));
+      falla.addEventListener('click', () => elegir('falla'));
+      lista.appendChild(li);
+    });
+
+    guardar.addEventListener('click', () => {
+      const faltan = PUNTOS.filter(p => !respuestas[p]);
+      if (faltan.length) {
+        msjInspeccion.className = 'mensaje error';
+        msjInspeccion.textContent = `Falta revisar: ${faltan.join(', ')}.`;
+        return;
+      }
+      const fallas = PUNTOS.filter(p => respuestas[p] === 'falla');
+      if (fallas.length) {
+        msjInspeccion.className = 'mensaje error';
+        msjInspeccion.textContent = `Inspección con fallas (${fallas.join(', ')}). El equipo no se puede habilitar: avisa a Mantenimiento.`;
+        return;
+      }
+      paseGuardado = true;
+      msjInspeccion.className = 'mensaje ok';
+      msjInspeccion.textContent = 'Inspección aprobada. El pase quedó guardado en el teléfono.';
+      guardar.textContent = 'Inspección guardada';
+      guardar.disabled = true;
+      lista.querySelectorAll('button').forEach(b => b.disabled = true);
+      actualizar();
+    });
+
+    // ---- 2. Habilitar por Bluetooth (simulado) ----
+    const conectar = document.getElementById('conectar');
+    const msjBluetooth = document.getElementById('mensaje-bluetooth');
+    conectar.addEventListener('click', () => {
+      conectar.disabled = true;
+      conectar.textContent = 'Conectando…';
+      msjBluetooth.className = 'mensaje ok';
+      msjBluetooth.textContent = 'Buscando MANITOU-01 por Bluetooth…';
+      setTimeout(() => {
+        conectado = true;
+        conectar.textContent = 'Equipo habilitado';
+        msjBluetooth.textContent = 'Conectado a MANITOU-01. Equipo habilitado.';
+        actualizar();
+      }, 1600);
+    });
+
+    // ---- 3. Deslizante: solo se activa con el pase guardado y la conexión hecha ----
+    const deslizante = document.getElementById('deslizante');
+    const tirador = document.getElementById('tirador');
+    const relleno = document.getElementById('relleno');
+    const textoDeslizante = document.getElementById('texto-deslizante');
+    const ANCHO_TIRADOR = 72;
+
+    function actualizar() {
+      if (paseGuardado && !conectado && !conectar.textContent.startsWith('Conectando')) {
+        conectar.disabled = false;
+        msjBluetooth.className = 'mensaje ok';
+        msjBluetooth.textContent = 'Pase listo. Acércate al equipo con la llave en ON.';
+      }
+      const listo = paseGuardado && conectado;
+      deslizante.classList.toggle('deshabilitado', !listo);
+      deslizante.setAttribute('aria-disabled', String(!listo));
+      tirador.disabled = !listo;
+      textoDeslizante.textContent = listo ? 'Desliza para enviar' : 'Completa los pasos 1 y 2';
+    }
+
+    let arrastre = null;
+    const maximo = () => deslizante.clientWidth - ANCHO_TIRADOR;
+    function mover(x) {
+      tirador.style.transform = `translateX(${x}px)`;
+      relleno.style.width = `${x + ANCHO_TIRADOR}px`;   // la barra verde se estira con el botón
+      textoDeslizante.style.opacity = String(1 - x / maximo());
+    }
+
+    tirador.addEventListener('pointerdown', (e) => {
+      if (tirador.disabled) return;
+      e.preventDefault();
+      tirador.setPointerCapture(e.pointerId);
+      deslizante.classList.add('arrastrando');
+      arrastre = { x0: e.clientX, x: 0 };
+    });
+    tirador.addEventListener('pointermove', (e) => {
+      if (!arrastre) return;
+      arrastre.x = Math.max(0, Math.min(maximo(), e.clientX - arrastre.x0));
+      mover(arrastre.x);
+    });
+    function soltar() {
+      if (!arrastre) return;
+      deslizante.classList.remove('arrastrando');
+      const llego = arrastre.x >= maximo() - 2;   // hay que estirarlo hasta el final
+      const desde = arrastre.x;
+      arrastre = null;
+      if (llego) { mover(maximo()); enviar(); return; }
+      // Si no llegó al final, vuelve al inicio
+      const t0 = performance.now();
+      (function volver(ahora) {
+        const t = Math.min(1, (ahora - t0) / 250);
+        mover(desde * (1 - (1 - Math.pow(1 - t, 3))));
+        if (t < 1) requestAnimationFrame(volver);
+      })(t0);
+    }
+    tirador.addEventListener('pointerup', soltar);
+    tirador.addEventListener('pointercancel', soltar);
+    // Teclado: Enter / Espacio envía si está habilitado
+    tirador.addEventListener('click', (e) => { if (e.detail === 0 && !tirador.disabled) { mover(maximo()); enviar(); } });
+
+    // ---- Pantalla de envío con progreso ----
+    function enviar() {
+      tirador.disabled = true;
+      const capa = document.createElement('div');
+      capa.className = 'envio';
+      capa.setAttribute('role', 'status');
+      capa.innerHTML = `
+        <img src="../../estilos/logo-adelante.svg" alt="" />
+        <div class="progreso-envio" style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
+          <span class="porcentaje">0 %</span>
+          <span class="barra"><span></span></span>
+          <span class="paso body-16">Enviando inspección…</span>
+        </div>
+        <div class="hecho">
+          <span class="check"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg></span>
+          <p>Reporte enviado.<br />Puedes usar la máquina</p>
+        </div>`;
+      document.getElementById('marco').appendChild(capa);
+      requestAnimationFrame(() => capa.classList.add('visible'));
+
+      const porcentaje = capa.querySelector('.porcentaje');
+      const barra = capa.querySelector('.barra span');
+      const paso = capa.querySelector('.paso');
+      const PASOS = [[0, 'Enviando inspección…'], [35, 'Registrando habilitación…'], [70, 'Sincronizando con Mantenimiento…']];
+      const DURACION = 3200;
+      const t0 = performance.now();
+      (function avanzar(ahora) {
+        const t = Math.min(1, (ahora - t0) / DURACION);
+        const valor = Math.round(100 * (1 - Math.pow(1 - t, 2)));
+        porcentaje.textContent = `${valor} %`;
+        barra.style.width = `${valor}%`;
+        paso.textContent = PASOS.filter(([desde]) => valor >= desde).pop()[1];
+        if (t < 1) { requestAnimationFrame(avanzar); return; }
+        capa.classList.add('listo');
+        try { sessionStorage.setItem('maquina-en-uso', MAQUINA); } catch (_) {}
+        // Con todo listo, de vuelta a la interfaz de operario
+        setTimeout(() => { window.location.href = 'inicio.html'; }, 2200);
+      })(t0);
+    }
+  </script>
 </body>
 </html>

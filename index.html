@@ -33,7 +33,7 @@
 
     /* Tarjetas: estilo base .proyecto en estilos/sistema.css */
 
-    /* MK: tarjeta alta destacada (negra, sin sombra; ver .destacado en sistema.css) */
+    /* MK: tarjeta alta, mismo color que el resto de los botones */
     .proyecto.mk {
       height: 168px;
       align-items: start;
@@ -45,7 +45,7 @@
       margin-top: 4px;
       padding: 2px 8px;
       border-radius: var(--radius-8);
-      background: rgba(255, 255, 255, .14);
+      background: var(--black);
       color: var(--green-100);
     }
 
@@ -87,12 +87,9 @@
             <span class="texto">
               <span class="subtitle-20-semi">Patio de juegos</span>
             </span>
-            <span class="nav-control ir" aria-hidden="true">
-              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
-            </span>
           </a>
 
-          <a class="proyecto mk destacado" href="mk1/">
+          <a class="proyecto mk" href="mk1/">
             <span class="tile">
               <!-- Capas: MK -->
               <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z" /><path d="m3 13 9 5 9-5" /></svg>
@@ -101,12 +98,9 @@
               <span class="subtitle-24-semi">MK 1</span>
               <span class="estado body-12-semi">Para revisión</span>
             </span>
-            <span class="nav-control ir" aria-hidden="true">
-              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
-            </span>
           </a>
 
-          <a class="proyecto mk destacado" href="mk2/">
+          <a class="proyecto mk" href="mk2/">
             <span class="tile">
               <!-- Capas: MK -->
               <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z" /><path d="m3 13 9 5 9-5" /></svg>
@@ -114,9 +108,6 @@
             <span class="texto">
               <span class="subtitle-24-semi">MK 2</span>
               <span class="estado body-12-semi">En desarrollo</span>
-            </span>
-            <span class="nav-control ir" aria-hidden="true">
-              <svg class="icono" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
             </span>
           </a>
         </nav>

@@ -56,8 +56,8 @@
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: #000;          /* los botones no van en verde ni llevan sombra */
-      color: #fff;
+      background: #ADD010;       /* el home es el único botón en verde; sin sombra */
+      color: #000;
       cursor: pointer;
       touch-action: none;
       user-select: none;
@@ -66,11 +66,11 @@
       -webkit-tap-highlight-color: transparent;
       transition: transform .12s ease, background .12s ease;
     }
-    .home-general:hover { background: #1f1f1f; }
+    .home-general:hover { background: #B9DA2A; }
     .home-general:active, .home-general.presionado { transform: translateY(2px) scale(.96); }
     .home-general:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
-    .home-general svg { width: 24px; height: 24px;
-      fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    /* Casa rellena con puerta en arco */
+    .home-general svg { width: 26px; height: 26px; fill: currentColor; }
 
     /* Aviso con barra de carga, encima del botón */
     .home-aviso {
@@ -116,7 +116,7 @@
   boton.className = 'home-general';
   boton.setAttribute('aria-label', 'Home. Toca para ir al home del MK; mantén 1,5 segundos para ir a Principal');
   boton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+      <path d="M12 2.4c.6 0 1.2.2 1.7.6l6.4 5.6c.8.7 1.2 1.6 1.2 2.6V19a2.4 2.4 0 0 1-2.4 2.4h-2.7a1.5 1.5 0 0 1-1.5-1.5V16a2.7 2.7 0 0 0-5.4 0v3.9a1.5 1.5 0 0 1-1.5 1.5H5.1A2.4 2.4 0 0 1 2.7 19v-7.8c0-1 .4-1.9 1.2-2.6L10.3 3c.5-.4 1.1-.6 1.7-.6z" />
     </svg>`;
 
   const aviso = document.createElement('div');

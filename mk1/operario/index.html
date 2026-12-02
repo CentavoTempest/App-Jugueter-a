@@ -148,6 +148,7 @@
 
     document.getElementById('ingreso').addEventListener('submit', (e) => {
       e.preventDefault();
+      try { sessionStorage.removeItem('maquina-en-uso'); } catch (_) {}   // sesión nueva: ninguna máquina en uso
       const nombre = 'Marcos';   // del usuario mnavarro@adelante.cr (datos de ejemplo)
       const carga = document.createElement('div');
       carga.className = 'cargando';
