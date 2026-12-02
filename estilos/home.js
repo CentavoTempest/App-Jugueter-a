@@ -56,23 +56,19 @@
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: #ADD010;
-      color: #000;
-      box-shadow: 0 6px 0 0 rgba(0,0,0,.16), 0 2px 4px 0 rgba(0,0,0,.16);   /* shadow 03 big */
+      background: #000;          /* los botones no van en verde ni llevan sombra */
+      color: #fff;
       cursor: pointer;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
       -webkit-tap-highlight-color: transparent;
-      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+      transition: transform .12s ease, background .12s ease;
     }
-    .home-general:hover { background: #B8DA1E; }
-    .home-general:active, .home-general.presionado {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 0 rgba(0,0,0,.16);
-    }
-    .home-general:focus-visible { outline: 3px solid #88A024; outline-offset: 3px; }
+    .home-general:hover { background: #1f1f1f; }
+    .home-general:active, .home-general.presionado { transform: translateY(2px) scale(.96); }
+    .home-general:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
     .home-general svg { width: 24px; height: 24px;
       fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 

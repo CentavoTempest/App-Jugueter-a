@@ -50,7 +50,7 @@
       cursor: pointer;
       scale: 0;
       opacity: 0;
-      transition: translate .12s ease, box-shadow .12s ease, background .12s ease;
+      transition: translate .12s ease, background .12s ease;
       -webkit-tap-highlight-color: transparent;
     }
     .apartado:hover { background: var(--gray-100); }
@@ -71,11 +71,7 @@
     .apartado .texto small { color: var(--gray-400); }
     .apartado .ir { pointer-events: none; }
 
-    /* Apartado destacado: Mantenimiento en verde primario */
-    .apartado.destacado { background: var(--green-100); box-shadow: var(--shadow-02-soft); }
-    .apartado.destacado:hover { background: #B8DA1E; }
-    .apartado.destacado:active { translate: 0 4px; box-shadow: 0 2px 0 0 rgba(0, 0, 0, .16); }
-    .apartado.destacado .texto small { color: var(--black-100); }
+    /* Apartado destacado: negro y sin sombra (ver .destacado en estilos/sistema.css) */
 
     /* Aparición: de pequeño a grande con un pequeño rebote */
     .entrar .apartado { animation: crecer 700ms cubic-bezier(.2, .9, .25, 1) forwards; }

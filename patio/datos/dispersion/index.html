@@ -42,9 +42,10 @@
   <script>
     const { el, puntoSvg, mostrar, ocultar, alternarTabla, animar, curvas, filtros, numero, ancho, alCambiarAncho } = Graficos;
 
-    // Tipos de equipo en orden fijo. Paleta de Losa Flotante validada (CVD ΔE ≥ 11).
+    // Tipos de equipo en orden fijo. Verde #ADD010 de la marca + azul #1A75BF + rojo 200 (separación CVD ΔE ≥ 18;
+    // el verde es muy claro, por eso van la leyenda, el tooltip y la vista de tabla).
     const TIPOS = ['Bombas', 'Motores', 'Compresores'];
-    const COLOR = { 'Bombas': '#88A024', 'Motores': '#C9A400', 'Compresores': '#BB4A4A' };
+    const COLOR = { 'Bombas': '#ADD010', 'Motores': '#1A75BF', 'Compresores': '#BB4A4A' };
 
     // Datos de ejemplo reproducibles (generador con semilla)
     let semilla = 7;

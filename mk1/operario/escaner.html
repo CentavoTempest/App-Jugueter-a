@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MK 1 · Escanear QR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../estilos/sistema.css" />
+  <style>
+    /* Vista de cámara (simulada) */
+    #lienzo {
+      background-color: #0d0f0b;
+      background-image:
+        radial-gradient(120% 70% at 20% 10%, rgba(255, 255, 255, .10), transparent 60%),
+        radial-gradient(90% 60% at 90% 90%, rgba(173, 208, 16, .08), transparent 60%);
+      color: var(--white);
+    }
+    .cabecera h1 { color: var(--white); }
+    .cabecera .nav-control { background: rgba(255, 255, 255, .14); color: var(--white); }
+    .cabecera .nav-control:hover { background: rgba(255, 255, 255, .22); }
+
+    /* En fondo oscuro el botón home va en blanco (sigue sin ser verde) */
+    .home-general { background: #fff !important; color: #000 !important; }
+    .home-zona { border-top-color: rgba(255, 255, 255, .08) !important; box-shadow: none !important; }
+
+    .visor {
+      position: relative;
+      width: min(280px, 100%);
+      aspect-ratio: 1;
+      margin: 40px auto 0;
+    }
+    /* El código a escanear */
+    .visor .codigo {
+      position: absolute;
+      inset: 19%;
+      padding: 6px;
+      border-radius: var(--radius-16);
+      background: var(--white);
+    }
+    .visor .codigo svg { display: block; width: 100%; height: 100%; }
+
+    /* Esquinas del marco */
+    .esquina { position: absolute; width: 44px; height: 44px; border: 4px solid var(--green-100); filter: drop-shadow(0 0 6px rgba(173, 208, 16, .7)); }
+    .esquina.a { top: 0; left: 0;  border-right: 0; border-bottom: 0; border-top-left-radius: 14px; }
+    .esquina.b { top: 0; right: 0; border-left: 0;  border-bottom: 0; border-top-right-radius: 14px; }
+    .esquina.c { bottom: 0; left: 0;  border-right: 0; border-top: 0; border-bottom-left-radius: 14px; }
+    .esquina.d { bottom: 0; right: 0; border-left: 0;  border-top: 0; border-bottom-right-radius: 14px; }
+
+    /* Línea de escaneo que sube y baja */
+    .linea {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      top: 10%;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--green-100);
+      box-shadow: 0 0 14px 4px rgba(173, 208, 16, .55), 0 0 40px 10px rgba(173, 208, 16, .25);
+      animation: escanear 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes escanear { from { top: 10%; } to { top: 90%; } }
+
+    .estado { margin: 40px auto 0; max-width: 280px; text-align: center; }
+    .estado p { margin: 0 0 16px; color: rgba(255, 255, 255, .8); }
+    .estado strong { display: block; margin-bottom: 10px; }
+    .progreso { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+    .progreso span {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+      background: var(--green-100);
+      transform-origin: left center;
+      animation: llenar var(--duracion) linear forwards;
+    }
+    @keyframes llenar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+    /* Al terminar: el marco se queda quieto */
+    .listo .linea { animation: none; opacity: 0; transition: opacity .2s ease; }
+  </style>
+</head>
+<body data-home="../">
+  <div id="marco">
+    <main id="lienzo" class="pagina-flujo">
+      <header class="cabecera">
+        <a class="nav-control volver" href="inicio.html" aria-label="Volver">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        </a>
+        <h1 class="heading">Escanear QR</h1>
+      </header>
+
+      <div class="visor" id="visor" role="img" aria-label="Visor de la cámara escaneando un código QR">
+        <span class="codigo" id="codigo"></span>
+        <span class="esquina a"></span><span class="esquina b"></span>
+        <span class="esquina c"></span><span class="esquina d"></span>
+        <span class="linea"></span>
+      </div>
+
+      <div class="estado" role="status">
+        <p class="body-16">Apunta la cámara al código QR de tu máquina</p>
+        <strong class="body-16-semi" id="texto">Escaneando…</strong>
+        <div class="progreso"><span></span></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../estilos/escala.js"></script>
+  <script src="../../estilos/home.js"></script>
+  <script src="../../estilos/qr.js"></script>
+  <script>
+    const DURACION = 3500;   // ms escaneando antes de pasar a la máquina
+    document.documentElement.style.setProperty('--duracion', DURACION + 'ms');
+    document.getElementById('codigo').innerHTML = qrFicticio(11);
+
+    setTimeout(() => {
+      document.getElementById('visor').classList.add('listo');
+      document.getElementById('texto').textContent = 'Código leído';
+      window.location.href = 'maquina.html';
+    }, DURACION);
+  </script>
+</body>
+</html>

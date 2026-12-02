@@ -7,7 +7,7 @@
 :root {
   /* Color · green/primary */
   --green-100: #ADD010;
-  --green-200: #88A024;
+  --green-200: #ADD010;   /* unificado: todo el verde de la app es #ADD010 */
 
   /* Color · gray/primary */
   --gray-500: #5D636C;
@@ -118,19 +118,19 @@ body {
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--white);
+  background: var(--gray-100);   /* sin sombra: el gris lo separa del fondo */
   color: var(--black);
-  box-shadow: var(--shadow-01);
   cursor: pointer;
   text-decoration: none;
-  transition: transform .12s ease, box-shadow .12s ease;
+  transition: transform .12s ease, background .12s ease;
 }
-.nav-control:active { transform: translateY(2px); box-shadow: none; }
+.nav-control:hover { background: var(--gray-200); }
+.nav-control:active { transform: translateY(2px); }
 .nav-control svg { width: 22px; height: 22px; }
 
 .icono { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-:focus-visible { outline: 3px solid var(--green-200); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
 
 /* ----------------------------------------------------------
    Tarjeta-botón de proyecto (Principal, Patio de juegos)
@@ -207,3 +207,79 @@ a.proyecto:active { translate: 0 2px; }
   .proyecto .ir { width: 36px; height: 36px; }
 }
 .proyecto .texto > span { overflow-wrap: anywhere; }
+
+/* ----------------------------------------------------------
+   Botones: sin sombras y nunca en verde.
+   Tarjeta-botón destacada: negra, con el icono sobre un cuadro #ADD010.
+   ---------------------------------------------------------- */
+.destacado { background: var(--black) !important; color: var(--white) !important; box-shadow: none !important; }
+a.destacado:hover, button.destacado:hover { background: #1f1f1f !important; }
+.destacado .tile { background: var(--green-100) !important; color: var(--black) !important; }
+.destacado small, .destacado .texto small { color: var(--gray-300) !important; }
+.destacado .nav-control { background: rgba(255, 255, 255, .14); color: var(--white); }
+
+/* ----------------------------------------------------------
+   Desplegable de navegación (Patio › Visualización de datos, MK 1 › Mantenimiento)
+   Uso: <div class="desplegable" id="..."> <button class="proyecto|apartado">…
+        <span class="nav-control ir chevron">…</span></button>
+        <div class="opciones"><div class="opciones-int"> <a class="opcion">… </div></div></div>
+   El comportamiento está en estilos/desplegable.js
+   ---------------------------------------------------------- */
+button.proyecto, button.apartado {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.desplegable .chevron svg { transition: rotate .3s ease; }
+.desplegable.abierto .chevron svg { rotate: 180deg; }
+.desplegable.abierto > button:not(.destacado) { background: var(--gray-100); }
+
+/* El panel crece de 0 a su altura real */
+.opciones { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.desplegable.abierto .opciones { grid-template-rows: 1fr; }
+.opciones-int {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-left: var(--sangria, 43px);   /* alineado bajo el centro del icono de la tarjeta */
+  padding-left: 16px;
+  border-left: 2px solid var(--gray-100);
+}
+.opciones-int::before, .opciones-int::after { content: ""; height: 0; }
+
+.opcion {
+  display: grid;
+  grid-template-columns: 40px 1fr 20px;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 12px;
+  border-radius: var(--radius-16);
+  background: var(--background);
+  color: var(--black);
+  text-decoration: none;
+  transition: background .12s ease, translate .12s ease;
+}
+.opcion:hover { background: var(--gray-100); }
+.opcion:active { translate: 0 2px; }
+.opcion .tile {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-8);
+  background: var(--black);
+  color: var(--green-100);
+}
+.opcion .tile svg { width: 20px; height: 20px; }
+.opcion .flecha { width: 20px; height: 20px; color: var(--gray-400); }
+
+/* Las opciones aparecen de pequeñas a grandes al abrir */
+.desplegable.abierto .opcion { animation: crecer 500ms cubic-bezier(.2, .9, .25, 1) backwards; }
+.desplegable.abierto .opcion:nth-child(1) { animation-delay: 80ms; }
+.desplegable.abierto .opcion:nth-child(2) { animation-delay: 160ms; }
+.desplegable.abierto .opcion:nth-child(3) { animation-delay: 240ms; }
+.desplegable.abierto .opcion:nth-child(4) { animation-delay: 320ms; }

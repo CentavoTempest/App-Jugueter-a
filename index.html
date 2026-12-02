@@ -33,22 +33,19 @@
 
     /* Tarjetas: estilo base .proyecto en estilos/sistema.css */
 
-    /* MK 1: tarjeta alta destacada en verde primario */
+    /* MK: tarjeta alta destacada (negra, sin sombra; ver .destacado en sistema.css) */
     .proyecto.mk {
       height: 168px;
       align-items: start;
-      background: var(--green-100);
-      box-shadow: var(--shadow-02-soft);
     }
-    .proyecto.mk:hover { background: #B8DA1E; }
-    .proyecto.mk:active { translate: 0 4px; box-shadow: 0 2px 0 0 rgba(0, 0, 0, .16); }
+    .proyecto.mk:active { translate: 0 2px; }
     .proyecto.mk .texto { padding-top: 4px; }
     .proyecto.mk .estado {
       align-self: start;
       margin-top: 4px;
       padding: 2px 8px;
       border-radius: var(--radius-8);
-      background: var(--black);
+      background: rgba(255, 255, 255, .14);
       color: var(--green-100);
     }
 
@@ -95,7 +92,7 @@
             </span>
           </a>
 
-          <a class="proyecto mk" href="mk1/">
+          <a class="proyecto mk destacado" href="mk1/">
             <span class="tile">
               <!-- Capas: MK -->
               <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z" /><path d="m3 13 9 5 9-5" /></svg>
@@ -109,7 +106,7 @@
             </span>
           </a>
 
-          <a class="proyecto mk" href="mk2/">
+          <a class="proyecto mk destacado" href="mk2/">
             <span class="tile">
               <!-- Capas: MK -->
               <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z" /><path d="m3 13 9 5 9-5" /></svg>

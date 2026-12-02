@@ -13,68 +13,7 @@
     #lienzo { background: var(--white); }
     .proyectos { display: flex; flex-direction: column; gap: 12px; }
 
-    /* ---- Desplegable ---- */
-    button.proyecto {
-      width: 100%;
-      border: 0;
-      font: inherit;
-      text-align: left;
-      cursor: pointer;
-    }
-    .desplegable .chevron svg { transition: rotate .3s ease; }
-    .desplegable.abierto .chevron svg { rotate: 180deg; }
-    .desplegable.abierto > button.proyecto { background: var(--gray-100); }
 
-    /* El panel crece de 0 a su altura real */
-    .opciones {
-      display: grid;
-      grid-template-rows: 0fr;
-      transition: grid-template-rows .35s ease;
-    }
-    .desplegable.abierto .opciones { grid-template-rows: 1fr; }
-    .opciones-int {
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-left: 43px;               /* sangría: alineado bajo el centro del icono */
-      padding-left: 16px;
-      border-left: 2px solid var(--gray-100);
-    }
-    .opciones-int::before, .opciones-int::after { content: ""; height: 0; }
-
-    .opcion {
-      display: grid;
-      grid-template-columns: 40px 1fr 20px;
-      align-items: center;
-      gap: 12px;
-      height: 64px;
-      padding: 12px;
-      border-radius: var(--radius-16);
-      background: var(--background);
-      color: var(--black);
-      text-decoration: none;
-      transition: background .12s ease, translate .12s ease;
-    }
-    .opcion:hover { background: var(--gray-100); }
-    .opcion:active { translate: 0 2px; }
-    .opcion .tile {
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-items: center;
-      border-radius: var(--radius-8);
-      background: var(--black);
-      color: var(--green-100);
-    }
-    .opcion .tile svg { width: 20px; height: 20px; }
-    .opcion .flecha { width: 20px; height: 20px; color: var(--gray-400); }
-
-    /* Las opciones aparecen de pequeñas a grandes al abrir */
-    .desplegable.abierto .opcion { animation: crecer 500ms cubic-bezier(.2, .9, .25, 1) backwards; }
-    .desplegable.abierto .opcion:nth-child(1) { animation-delay: 80ms; }
-    .desplegable.abierto .opcion:nth-child(2) { animation-delay: 160ms; }
-    .desplegable.abierto .opcion:nth-child(3) { animation-delay: 240ms; }
   </style>
 </head>
 <body data-home="./">
@@ -140,22 +79,10 @@
   </div>
   <script src="../estilos/escala.js"></script>
   <script src="../estilos/home.js"></script>
+  <script src="../estilos/desplegable.js"></script>
   <script>
     document.getElementById('lienzo').classList.add('entrar');
 
-    // Desplegable de Visualización de datos
-    const desplegable = document.getElementById('datos');
-    const boton = desplegable.querySelector('button');
-    const enlaces = desplegable.querySelectorAll('.opcion');
-    function abrir(abierto) {
-      desplegable.classList.toggle('abierto', abierto);
-      boton.setAttribute('aria-expanded', String(abierto));
-      enlaces.forEach(a => a.tabIndex = abierto ? 0 : -1);   // cerrado: fuera del orden de tabulación
-    }
-    boton.addEventListener('click', () => abrir(!desplegable.classList.contains('abierto')));
-
-    // Al volver desde una visualización (enlace con #datos) el desplegable ya está abierto
-    abrir(location.hash === '#datos');
   </script>
 </body>
 </html>
