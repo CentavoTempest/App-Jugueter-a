@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 218" width="500" height="218" role="img" aria-label="Adelante Desarrollos">
+  <!-- Logo de Adelante Desarrollos (solo el símbolo), redibujado a partir de la referencia -->
+  <polygon points="200,101 222,64 292,180 270,218" fill="#88A024" />   <!-- pliegue entre las dos bandas -->
+  <polygon points="0,0 140,0 270,218 127,218" fill="#ADD010" />        <!-- banda izquierda -->
+  <polygon points="408,141 500,141 454,218" fill="#88A024" />           <!-- pliegue derecho -->
+  <polygon points="222,64 363,64 454,218 314,218" fill="#ADD010" />     <!-- banda derecha -->
+</svg>

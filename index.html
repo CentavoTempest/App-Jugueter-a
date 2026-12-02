@@ -51,6 +51,25 @@
       background: var(--black);
       color: var(--green-100);
     }
+
+    /* ---- Pantalla de carga: el logo aparece de adentro hacia afuera ---- */
+    .carga {
+      position: absolute;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      background: var(--white);
+      transition: opacity .45s ease;
+    }
+    .carga svg {
+      width: min(62%, 280px);
+      height: auto;
+      scale: 0;
+      opacity: 0;
+      animation: crecer 750ms cubic-bezier(.2, .9, .25, 1) 150ms forwards;   /* misma animación que las tarjetas */
+    }
+    .carga.saliendo { opacity: 0; }
   </style>
 </head>
 <body>
@@ -110,7 +129,38 @@
 
   <script src="estilos/escala.js"></script>
   <script>
-    document.getElementById('lienzo').classList.add('entrar');
+    const lienzo = document.getElementById('lienzo');
+    const mostrarTarjetas = () => lienzo.classList.add('entrar');
+
+    // Pantalla de carga: solo al iniciar la app (una vez por sesión del navegador)
+    let vista = false;
+    try { vista = sessionStorage.getItem('carga-vista') === '1'; } catch (_) {}
+
+    if (vista) {
+      mostrarTarjetas();
+    } else {
+      try { sessionStorage.setItem('carga-vista', '1'); } catch (_) {}
+      const carga = document.createElement('div');
+      carga.className = 'carga';
+      carga.setAttribute('role', 'img');
+      carga.setAttribute('aria-label', 'Adelante Desarrollos');
+      carga.innerHTML = `
+        <svg viewBox="0 0 500 218" aria-hidden="true">
+          <polygon points="200,101 222,64 292,180 270,218" fill="#88A024" />
+          <polygon points="0,0 140,0 270,218 127,218" fill="#ADD010" />
+          <polygon points="408,141 500,141 454,218" fill="#88A024" />
+          <polygon points="222,64 363,64 454,218 314,218" fill="#ADD010" />
+        </svg>`;
+      document.getElementById('marco').appendChild(carga);
+
+      // El logo crece (0,9 s), se queda un momento y la pantalla se desvanece;
+      // después aparecen las tarjetas de Principal como siempre
+      setTimeout(() => {
+        carga.classList.add('saliendo');
+        mostrarTarjetas();                 // las tarjetas empiezan a crecer mientras la carga se desvanece
+        setTimeout(() => carga.remove(), 450);
+      }, 1900);
+    }
   </script>
 </body>
 </html>
