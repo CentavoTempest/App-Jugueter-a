@@ -29,7 +29,9 @@
   const estilos = document.createElement('style');
   estilos.textContent = `
     /* Barrera inferior: el contenido termina en la mitad del círculo home */
-    #lienzo.con-home { padding-bottom: ${ZONA + 24}px; }
+    /* El contenido termina 40 px por encima del botón home (no solo de la barrera),
+       para que al tocar lo último de la página no se active el home por error */
+    #lienzo.con-home { padding-bottom: ${ABAJO + CIRCULO + 40}px; }
     .home-zona {
       position: fixed;
       left: 0;

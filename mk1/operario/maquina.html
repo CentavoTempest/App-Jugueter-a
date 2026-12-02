@@ -20,8 +20,8 @@
     .dato dd { margin: 2px 0 0; color: var(--gray-500); font: 400 18px/24px var(--font); }
     .dato small { color: var(--gray-400); font-size: 12px; }
 
-    /* Cuadros grises de cada paso */
-    .caja { padding: 16px; border-radius: var(--radius-16); background: var(--gray-100); }
+    /* Contenido de cada paso (sin cuadro gris: el de la referencia era solo un marcador) */
+    .caja { padding: 0; }
     .caja p { margin: 0; }
     .caja .nota { color: var(--gray-500); }
 
@@ -58,7 +58,7 @@
 
     .mensaje { margin-top: 12px !important; padding: 10px 12px; border-radius: var(--radius-8); font: 400 14px/20px var(--font); }
     .mensaje:empty { display: none; }
-    .mensaje.ok    { background: var(--white); color: var(--black); border-left: 4px solid var(--green-100); }
+    .mensaje.ok    { background: #F6F9E6; color: var(--black); border-left: 4px solid var(--green-100); }
     .mensaje.error { background: #F7E3E3; color: #7A2424; }
     .mensaje.aviso { background: #FFF4C7; color: #6B5600; }
 
@@ -168,7 +168,7 @@
       <h2>2. Habilitar equipo</h2>
       <section class="caja" aria-labelledby="t-bluetooth">
         <p class="body-16-semi" id="t-bluetooth">Habilitar por Bluetooth</p>
-        <p class="nota body-12" style="margin-top: 4px">Esto ya no necesita señal: junto al equipo, con la llave en ON.</p>
+        <p class="nota body-12" style="margin-top: 4px">Recuerda tener el Bluetooth activado.</p>
         <p class="mensaje aviso" id="mensaje-bluetooth" role="status">No hay pase guardado: haz primero la inspección (paso 1).</p>
         <button class="boton ancho" type="button" id="conectar" disabled>Conectar y habilitar</button>
       </section>
